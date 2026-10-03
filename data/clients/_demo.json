@@ -821,6 +821,7 @@
     {
       "id": "per-mecanisme-tmi45",
       "type": "formule",
+      "masqueeParDefaut": true,
       "chapitreActif": 2,
       "railEtapes": [
         "Retraite",
