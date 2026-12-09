@@ -43,7 +43,7 @@
         },
         {
           "label": "Effort d'épargne mensuel",
-          "valeur": "1 450 €",
+          "valeur": "1 450 €/mois",
           "accent": "or"
         }
       ],
@@ -228,6 +228,65 @@
         "texte": "Une gestion sur-mesure personnalisable et ajustable au fil du temps."
       },
       "states": [
+        {},
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "id": "av-classes-actifs",
+      "type": "classes-actifs",
+      "chapitreActif": 2,
+      "railEtapes": [
+        "Rendement",
+        "Fiscalité",
+        "Transmission"
+      ],
+      "railActive": 1,
+      "titre": "Composer avec plusieurs classes d'actifs",
+      "classes": [
+        {
+          "icon": "obligations",
+          "nom": "Obligations",
+          "role": "Stabilité, revenus réguliers"
+        },
+        {
+          "icon": "actions",
+          "nom": "Actions",
+          "role": "Moteur principal de performance"
+        },
+        {
+          "icon": "immobilier",
+          "nom": "Immobilier",
+          "role": "Diversification, actif tangible"
+        },
+        {
+          "icon": "performance-absolue",
+          "nom": "Performance absolue",
+          "role": "Décorrélation et régularité"
+        },
+        {
+          "icon": "fonds-flexibles",
+          "nom": "Fonds flexibles",
+          "role": "Agilité, pilotage du risque"
+        },
+        {
+          "icon": "produits-structures",
+          "nom": "Produits structurés",
+          "role": "Formule connue à l'avance"
+        },
+        {
+          "icon": "private-equity",
+          "nom": "Private equity",
+          "role": "Performance longue"
+        }
+      ],
+      "states": [
+        {},
+        {},
+        {},
+        {},
         {},
         {},
         {},
@@ -691,44 +750,20 @@
       "sousTitre": "Plan d'investissement"
     },
     {
-      "id": "scpi-financement",
-      "type": "scpi-financement",
-      "masqueeParDefaut": true,
-      "chapitreActif": 2,
-      "titre": "Investir en financement",
-      "sousTitre": "L'effet de levier décuple le patrimoine immobilier constitué, pour un même effort d'épargne",
-      "capitalCible": 85000,
-      "patrimoineReinvesti": 57695,
-      "dureeAnnees": 25,
-      "financementMensuel": 496,
-      "revenuMensuel": 361,
-      "tauxDistribution": "5,1 %",
-      "tauxFinancement": "5,85 %",
-      "states": [
-        {},
-        {},
-        {},
-        {},
-        {},
-        {},
-        {},
-        {}
-      ]
-    },
-    {
       "id": "scpi-financement-2",
       "type": "scpi-financement",
       "chapitreActif": 2,
       "titre": "Investir en financement",
       "sousTitre": "L'effet de levier décuple le patrimoine immobilier constitué, pour un même effort d'épargne",
-      "capitalCible": 105000,
-      "patrimoineReinvesti": 71500,
-      "dureeAnnees": 20,
-      "financementMensuel": 670,
-      "revenuMensuel": 450,
-      "revenuMensuelViager": 464,
-      "tauxDistribution": "5,3 %",
-      "tauxFinancement": "5 %",
+      "capitalCible": 113280,
+      "montantEmprunte": 100000,
+      "effortReelCumule": 50232,
+      "loyersEtRevalorisation": 35243,
+      "dureeAnnees": 25,
+      "financementMensuel": 657,
+      "revenuMensuel": 461,
+      "tauxDistribution": "5,5 %",
+      "tauxFinancement": "6 %",
       "states": [
         {},
         {},
@@ -739,7 +774,8 @@
         {},
         {}
       ],
-      "assuranceEmprunteur": "0,15 %/an"
+      "assuranceEmprunteur": "0,15 %/an",
+      "revalorisationParts": "0,5 %"
     },
     {
       "id": "per-titre",
@@ -781,6 +817,52 @@
       ],
       "states": [
         {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "id": "per-bareme-ir",
+      "type": "bareme-ir",
+      "chapitreActif": 2,
+      "railEtapes": [
+        "Retraite",
+        "Impôts",
+        "Prévoyance",
+        "Transmission"
+      ],
+      "railActive": 2,
+      "kicker": "Comment ça marche ?",
+      "titre": "Le barème progressif de l'impôt sur le revenu",
+      "colonneGauche": "Tranche du revenu imposable (pour une part)",
+      "colonneDroite": "Taux d'imposition à appliquer sur cette tranche",
+      "tranches": [
+        {
+          "tranche": "Jusqu'à 11 600 €",
+          "taux": "0 %"
+        },
+        {
+          "tranche": "De 11 601 € à 29 579 €",
+          "taux": "11 %"
+        },
+        {
+          "tranche": "De 29 580 € à 84 577 €",
+          "taux": "30 %"
+        },
+        {
+          "tranche": "De 84 578 € à 181 917 €",
+          "taux": "41 %"
+        },
+        {
+          "tranche": "Plus de 181 917 €",
+          "taux": "45 %"
+        }
+      ],
+      "states": [
         {},
         {},
         {},

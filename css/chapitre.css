@@ -36,7 +36,10 @@
 .slide__stage.slide--chap-regles,
 .slide__stage.slide--epargne-dormante,
 .slide__stage.slide--deux-poches,
+.slide__stage.slide--classes-actifs,
+.slide__stage.slide--image-pleine,
 .slide__stage.slide--impact-fiscal,
+.slide__stage.slide--repartition,
 .slide__stage.slide--fiscalite-rachats,
 .slide__stage.slide--transmission,
 .slide__stage.slide--scpi-mecanisme,
@@ -48,7 +51,8 @@
 .slide__stage.slide--financement-synthese,
 .slide__stage.slide--per-simulation,
 .slide__stage.slide--per-exemples,
-.slide__stage.slide--formule {
+.slide__stage.slide--formule,
+.slide__stage.slide--bareme-ir {
   background: var(--papier);
   --chap-ink-rgb: var(--encre-rgb);
 }
@@ -60,7 +64,10 @@
 .slide--chap-regles .slide__content,
 .slide--epargne-dormante .slide__content,
 .slide--deux-poches .slide__content,
+.slide--classes-actifs .slide__content,
+.slide--image-pleine .slide__content,
 .slide--impact-fiscal .slide__content,
+.slide--repartition .slide__content,
 .slide--fiscalite-rachats .slide__content,
 .slide--transmission .slide__content,
 .slide--scpi-mecanisme .slide__content,
@@ -72,7 +79,8 @@
 .slide--financement-synthese .slide__content,
 .slide--per-simulation .slide__content,
 .slide--per-exemples .slide__content,
-.slide--formule .slide__content {
+.slide--formule .slide__content,
+.slide--bareme-ir .slide__content {
   padding: 0;
   color: rgb(var(--chap-ink-rgb));
 }
@@ -324,6 +332,34 @@
      aligner en bas aurait décalé son libellé vers le haut par rapport
      aux deux autres. */
   align-items: start;
+  /* 3 rangées partagées (libellé / montant / différentiel) via subgrid
+     ci-dessous : un libellé sur 2 lignes (retour à la ligne forcé, voir
+     .constat__kpi-label) ne décale plus son montant — les 3 montants
+     restent alignés sur la même ligne. */
+  grid-template-rows: auto auto auto;
+}
+
+.constat__kpis > .constat__kpi {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  gap: 0;
+}
+
+.constat__kpis > .constat__kpi-rule {
+  grid-row: span 3;
+}
+
+/* Libellé calé en bas de sa rangée : un libellé sur 1 ligne reste
+   collé à son montant quand un voisin en occupe 2. */
+.constat__kpis > .constat__kpi > .constat__kpi-label {
+  align-self: end;
+}
+
+.constat__kpis > .constat__kpi > .constat__kpi-value,
+.constat__kpis > .constat__kpi > .constat__kpi-diff {
+  margin-top: 1.09375cqw;
 }
 
 /* Variante compacte (kpis.length ≠ 3, ex. un seul KPI) : la grille à 3
@@ -386,10 +422,10 @@
 .constat__kpi-label {
   font-weight: 700;
   font-size: 0.8203125cqw;
-  line-height: 1;
+  line-height: 1.5; /* interligne d'un libellé sur 2 lignes */
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  white-space: nowrap;
+  white-space: pre; /* nowrap, mais un "\n" dans le label force le retour à la ligne */
 }
 
 .constat__kpi-value {
@@ -573,6 +609,124 @@
   display: flex;
   flex-direction: column;
   font-family: var(--font-sans-chapitre);
+}
+
+/* Gabarit "Image pleine" (js/slides/image-pleine.js) — une illustration
+   externe sous le rail de chapitre, contenue sans recadrage (object-fit:
+   contain) : l'image porte sa propre légende, aucun texte du moteur ne
+   vient s'ajouter par-dessus. */
+.image-pleine {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 2.8125cqw 4.84375cqw 4.21875cqw;
+  display: flex;
+  flex-direction: column;
+}
+
+.image-pleine__body {
+  flex: 1;
+  min-height: 0;
+  margin-top: 1.5cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-pleine__img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 0.6cqw;
+}
+
+/* Gabarit "Répartition" (js/slides/repartition.js) — un ou plusieurs
+   camemberts côte à côte, chacun avec sa légende. */
+.repartition {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 2.8125cqw 4.84375cqw 4.21875cqw;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans-chapitre);
+}
+
+.repartition__titre {
+  margin: 1.875cqw 0 0;
+  font-size: 2.65625cqw;
+}
+
+.repartition__charts {
+  flex: 1;
+  min-height: 0;
+  margin-top: 2.1875cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8.75cqw;
+}
+
+.repartition__chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.875cqw;
+}
+
+.repartition__chart--invisible {
+  opacity: 0;
+}
+
+.repartition__chart-titre {
+  margin: 0;
+  font-size: 1.5625cqw;
+  font-weight: 600;
+  text-align: center;
+  color: rgba(var(--chap-ink-rgb), 0.78);
+}
+
+.repartition__chart-body {
+  display: flex;
+  align-items: center;
+  gap: 2.65625cqw;
+}
+
+.repartition__donut {
+  flex: none;
+  width: 17.1875cqw;
+  height: 17.1875cqw;
+}
+
+.repartition__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.78125cqw;
+}
+
+.repartition__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.703125cqw;
+  font-size: 1.25cqw;
+}
+
+.repartition__legend-dot {
+  flex: none;
+  width: 0.859375cqw;
+  height: 0.859375cqw;
+  border-radius: 50%;
+}
+
+.repartition__legend-text {
+  color: rgba(var(--chap-ink-rgb), 0.86);
+}
+
+.repartition__legend-pct {
+  margin-left: 0.390625cqw;
+  font-family: var(--font-serif-chapitre);
+  color: var(--or);
 }
 
 .section-title__body {
@@ -2920,10 +3074,10 @@
 }
 
 /* Double flèche + repère, le long du seul écart qu'elle annote : du
-   sommet du patrimoine reconstitué par réinvestissement des loyers
-   (reinvestiBarH) au patrimoine avec financement (patrimoineBarH) — pas
-   toute la hauteur dorée de la colonne, qui descend plus bas jusqu'à
-   l'effort d'épargne réel (voir scpi-financement.js, annotationStyle).
+   sommet du patrimoine total "Sans financement" (sansFinancementBarH) au
+   patrimoine avec financement (patrimoineBarH) — pas toute la hauteur
+   dorée de la colonne, qui descend plus bas jusqu'à l'effort d'épargne
+   réel (voir scpi-financement.js, annotationStyle).
    bottom/height posés en style inline, propres à cette annotation — plus
    posé en top:0/height:100% du parent (l'écart doré, plus grand). */
 .scpi-financement__levier-annotation {
@@ -4386,12 +4540,28 @@
 /* Liste empilée des préconisations — un filet
    horizontal entre chaque ligne plutôt que des colonnes : le texte (2
    puces par préconisation) ne tiendrait pas sur un tiers de la largeur.
-   margin-top:auto : même rôle que .cloture__registre ci-dessus, centrée
-   à égale distance entre l'intro et "à terme". */
+   margin:auto 0 (plutôt que flex:none + margin-top:auto) : la liste
+   garde sa hauteur naturelle (celle de ses lignes) mais les deux marges
+   auto se partagent À PARTS ÉGALES tout l'espace restant entre l'intro
+   et "à terme" — l'écart se répartit alors pour moitié au-dessus, pour
+   moitié en dessous des lignes, quel que soit leur nombre (2
+   préconisations comme 4). Un margin-top:auto seul sur "à terme" (ancien
+   comportement) aurait absorbé tout l'espace restant d'un coup au-dessus
+   de la liste : avec peu de préconisations, ça laissait un vide
+   disproportionné avant la première ligne plutôt qu'une mise en page
+   cohérente.
+   Volontairement PAS flex:1 + justify-content:center (essayé puis
+   abandonné) : dans cette pile container-type:size → aspect-ratio →
+   transform:scale (voir .slide__stage), Safari n'applique pas le
+   flex-grow de .cloture-d__list — elle garde sa taille de contenu sans
+   grandir, et tout l'espace restant s'accumule après "à terme" au lieu
+   de se répartir, alors que Chrome s'en sort très bien (voir
+   feedback_cloture_list_safari_flex_grow). margin:auto repose sur un
+   mécanisme différent (résolution des marges, pas flex-grow) et
+   produit le même résultat de façon fiable sur les deux moteurs. */
 .cloture-d__list {
-  flex: none;
-  margin-top: auto;
   width: 100%;
+  margin: auto 0;
   display: flex;
   flex-direction: column;
 }
@@ -4433,7 +4603,7 @@
 }
 
 .cloture--detail .cloture__aterme--ligne {
-  padding-top: 0.78125cqw;
+  padding-top: 1.1cqw;
 }
 
 .cloture-d__row--last {
@@ -4609,6 +4779,12 @@
   transform: translateY(-0.9cqw);
 }
 
+/* cloture-detail : interligne un peu plus aéré entre "Versement initial"
+   (en-tête) et "Versement programmé" (1ère puce). */
+.cloture--detail .cloture-d__bullet--with-question .cloture-d__row-questions {
+  transform: translateY(-0.6cqw);
+}
+
 .cloture-d__bullet-content {
   display: flex;
   align-items: baseline;
@@ -4694,6 +4870,17 @@
   text-align: left;
 }
 
+/* align-items:flex-start ci-dessus fait que .cloture__aterme-list (flex
+   item) se réduit à sa largeur de contenu au lieu de remplir .cloture__
+   aterme — un bullet long n'a alors plus aucune limite de largeur et
+   déborde du cadre sur une seule ligne au lieu de passer à la ligne.
+   stretch sur ce seul enfant lui rend la largeur pleine du bloc, pour que
+   le retour à la ligne (voir .cloture__aterme-item-text) s'applique. */
+.cloture__aterme--list .cloture__aterme-list {
+  align-self: stretch;
+  width: 100%;
+}
+
 /* Variante "label à côté" (aTerme.ligne: true, isATermeLigne() dans
    _chapitre.js) — même liste à puces empilée que .cloture__aterme--list
    (une préco par ligne, cf. renderATermeItems), mais le label reste sur
@@ -4703,11 +4890,11 @@
    trait (border-top) est visuellement le même séparateur que ceux entre
    préconisations (.cloture-d__row) : margin-top repassé à 0 (au lieu du
    margin-top:auto hérité de .cloture__aterme, pensé pour les variantes
-   sans trait — ici il ferait grandir l'écart en fonction du nombre de
-   préconisations, cf. .cloture-d__list qui a le même margin-top:auto et
-   absorbe seule l'espace restant), et padding-top aligné sur le padding
-   d'une ligne (.cloture-d__row) pour un écart avant/après le trait
-   identique quel que soit le nombre de préconisations au-dessus. */
+   sans trait — ici il resterait collé au bas de .cloture-d__list, qui
+   absorbe déjà tout l'espace restant via flex:1 + justify-content:center,
+   voir plus haut), et padding-top aligné sur le padding d'une ligne
+   (.cloture-d__row) pour un écart avant/après le trait identique quel
+   que soit le nombre de préconisations au-dessus. */
 .cloture__aterme--ligne {
   align-items: flex-start;
   flex-wrap: nowrap;
@@ -4724,6 +4911,18 @@
    consorts dans cette variante, il doit peser autant à l'œil. */
 .cloture__aterme--ligne .cloture__aterme-label {
   font-size: 1.328125cqw;
+}
+
+/* flex-wrap:nowrap ci-dessus garde le label et la liste sur une même
+   ligne, mais sans contrainte la liste (flex item suivant) grandit avec
+   son contenu — un bullet long déborde alors du cadre au lieu de passer
+   à la ligne. flex:1 lui laisse prendre tout l'espace restant après le
+   label, min-width:0 autorise ce rétrécissement sous sa largeur de
+   contenu (comportement par défaut des flex items sinon), pour que le
+   retour à la ligne s'applique dans cet espace. */
+.cloture__aterme--ligne .cloture__aterme-list {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* Une ou plusieurs colonnes (aTerme.colonnes, voir renderATerme() dans
@@ -4882,10 +5081,10 @@
   opacity: 0;
 }
 
-/* Encadré : seul endroit du deck à utiliser une bordure/un cadre — la
-   formule (principe puis exemple) est le contenu le plus proche d'un
-   "calcul" affiché, un cadre aide à le lire comme un bloc autonome,
-   contrairement au reste du deck (séparateurs fins, jamais de boîte). */
+/* Encadré — la formule (principe puis exemple) est le contenu le plus
+   proche d'un "calcul" affiché, un cadre aide à le lire comme un bloc
+   autonome (voir aussi .classes-actifs__card, même logique de case
+   bordée pour un autre contenu "fiche"). */
 .formule__frame {
   display: flex;
   flex-direction: column;
@@ -4974,4 +5173,228 @@
 
 .formule__operator--invisible {
   opacity: 0;
+}
+
+/* ---------- Gabarit "Barème progressif" (voir js/slides/bareme-ir.js)
+   ----------
+   Tableau à deux colonnes (tranche / taux), lignes séparées par un
+   simple filet (pas d'encadré — réservé à "formule", voir plus haut) :
+   cohérent avec le reste du deck, qui ne pose jamais de boîte. */
+
+.bareme {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 2.8125cqw 4.84375cqw 4.21875cqw;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans-chapitre);
+}
+
+.bareme__intro {
+  padding-top: 1.5625cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.bareme__kicker {
+  font-weight: 700;
+  font-size: 1.23046875cqw;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(var(--chap-ink-rgb), 0.5);
+}
+
+.bareme__rule {
+  margin-top: 1.5625cqw;
+  width: 5.46875cqw;
+  height: 0.15625cqw;
+  background: var(--or);
+  display: block;
+}
+
+.bareme__title {
+  margin-top: 1.71875cqw;
+  font-size: max(1.7rem, 2.65625cqw);
+}
+
+.bareme__table {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 58cqw;
+  margin: 3.4375cqw auto 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: opacity var(--chap-duration-fade) linear;
+}
+
+/* Tableau pas encore révélé (état 1, titre seul) : reste dans le flux,
+   juste invisible — la hauteur réservée dès l'état 0 évite tout saut de
+   mise en page quand il apparaît (voir bareme-ir.js). */
+.bareme__table--invisible {
+  opacity: 0;
+}
+
+.bareme__head,
+.bareme__row {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  align-items: baseline;
+  gap: 2.1875cqw;
+  padding: 1.09375cqw 0;
+}
+
+.bareme__head {
+  border-bottom: 0.15625cqw solid var(--or);
+}
+
+.bareme__row {
+  border-bottom: 0.078125cqw solid rgba(var(--chap-ink-rgb), 0.18);
+  transition: opacity var(--chap-duration-fade) linear;
+}
+
+.bareme__row:last-child {
+  border-bottom: none;
+}
+
+/* Ligne pas encore révélée : reste dans le flux (hauteur du tableau
+   fixée dès l'état 0, voir bareme-ir.js), juste invisible — même
+   principe que .formule__operande--invisible plus haut. */
+.bareme__row--invisible {
+  opacity: 0;
+}
+
+.bareme__head .bareme__cell {
+  font-weight: 700;
+  font-size: 1.015625cqw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(var(--chap-ink-rgb), 0.55);
+  line-height: 1.3;
+}
+
+.bareme__row .bareme__cell--tranche {
+  font-weight: 450;
+  font-size: 1.328125cqw;
+  color: rgba(var(--chap-ink-rgb), 0.85);
+}
+
+.bareme__row .bareme__cell--taux {
+  font-family: var(--font-serif-chapitre);
+  font-weight: 700;
+  font-size: 1.640625cqw;
+  color: var(--or);
+  font-variant-numeric: tabular-nums;
+}
+
+.bareme__cell--taux {
+  text-align: right;
+}
+
+/* ---------- Gabarit "Classes d'actifs" (voir
+   js/slides/classes-actifs.js) ----------
+   Grille de 7 cases bordées, toutes visibles d'emblée avec leur texte
+   (icône + nom + rôle) — un "spot" qui se déplace d'une case à l'autre
+   au clic, mais seulement par son CONTOUR qui passe doré et son nom qui
+   passe en gras : rien n'apparaît ni ne disparaît (contrairement au
+   stepper de "Les atouts"), donc pas de fondu d'entrée ici, juste un
+   changement de style instantané au clic. */
+
+.classes-actifs {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 2.8125cqw 4.84375cqw 4.21875cqw;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans-chapitre);
+}
+
+.classes-actifs__intro {
+  padding-top: 2.34375cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.classes-actifs__title {
+  font-size: max(1.7rem, 3.125cqw);
+}
+
+.classes-actifs__grid {
+  margin: auto 0;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.34375cqw 2.1875cqw;
+}
+
+.classes-actifs__card {
+  width: 20.3125cqw;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.859375cqw;
+  padding: 1.875cqw 1.09375cqw 1.5625cqw;
+  border: 0.078125cqw solid rgba(var(--chap-ink-rgb), 0.22);
+  border-radius: 0.78125cqw;
+  transition: border-color var(--chap-duration-fade) linear, background var(--chap-duration-fade) linear;
+}
+
+/* Pas de --or-rgb dans theme.css, d'où color-mix plutôt que rgba() pour
+   le fond transparent (même technique que per-simulation__rendement-box
+   plus haut). */
+.classes-actifs__card--active {
+  border-color: var(--or);
+  background: color-mix(in srgb, var(--or) 8%, transparent);
+}
+
+.classes-actifs__icon {
+  display: flex;
+  color: rgba(var(--chap-ink-rgb), 0.45);
+  transition: color var(--chap-duration-fade) linear;
+}
+
+.classes-actifs__card--active .classes-actifs__icon {
+  color: var(--or);
+}
+
+.classes-actifs__icon .chap-icon {
+  width: 4.0625cqw;
+  height: 4.0625cqw;
+}
+
+.classes-actifs__nom {
+  font-weight: 450;
+  font-size: 1.328125cqw;
+  color: rgba(var(--chap-ink-rgb), 0.55);
+  transition: color var(--chap-duration-fade) linear;
+}
+
+.classes-actifs__card--active .classes-actifs__nom {
+  font-weight: 700;
+  color: rgb(var(--chap-ink-rgb));
+}
+
+/* Hauteur réservée pour 2 lignes (le rôle le plus long en fait une
+   deuxième à cette largeur de case) : pas pour masquer/révéler (le rôle
+   est toujours affiché, voir classes-actifs.js) mais pour que les 7
+   cases restent toutes de la même hauteur, quelle que soit la longueur
+   de leur rôle. */
+.classes-actifs__role {
+  font-size: 1.09375cqw;
+  line-height: 1.35;
+  min-height: 2.953125cqw;
+  color: rgba(var(--chap-ink-rgb), 0.6);
+  transition: color var(--chap-duration-fade) linear;
+}
+
+.classes-actifs__card--active .classes-actifs__role {
+  color: rgba(var(--chap-ink-rgb), 0.85);
 }

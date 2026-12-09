@@ -165,6 +165,38 @@ export const ICONS = {
   // seule autre icône de mouvement du registre) — devant l'économie
   // d'impôt du plan d'investissement PER ("Plan d'investissement").
   "economie-impot": '<path d="M12 4V14M12 14L8 10M12 14L16 10"/><path d="M5 19H19"/>',
+  // Les 7 classes d'actifs ("Composer avec plusieurs classes d'actifs",
+  // chapitre assurance vie) — un pictogramme par classe, choisi pour la
+  // métaphore qu'il raconte plutôt que pour coller à un symbole financier
+  // consacré (aucun n'existe pour "performance absolue" ou "fonds
+  // flexibles", par exemple).
+  //
+  // Signe % — le coupon fixe, l'idée la plus associée aux obligations.
+  obligations: '<circle cx="7.2" cy="7.2" r="2.1"/><circle cx="16.8" cy="16.8" r="2.1"/><line x1="18" y1="6" x2="6" y2="18"/>',
+  // Reprend "rendement-locatif" (même polyligne ascendante) : actions =
+  // investir dans les entreprises et l'économie, déjà le sens de cette
+  // icône ailleurs dans le deck (voir av-composition) — pas une nouvelle
+  // métaphore, la même.
+  actions: '<polyline points="3,17 9,11 13,15 21,7"/><polyline points="15,7 21,7 21,13"/>',
+  // Toit + façade — un bien tangible, par opposition aux actifs
+  // financiers purs des autres classes.
+  immobilier: '<path d="M4 11 L12 4 L20 11"/><path d="M6 10.3V20H18V10.3"/><path d="M10 20V14H14V20"/>',
+  // Ligne stable au-dessus d'une ligne de marché agitée (pointillée) :
+  // la performance reste régulière quand le marché, lui, varie —
+  // "décorrélation et régularité".
+  "performance-absolue": '<path d="M3 8H21"/><path d="M3 17 L7 13 L10 18 L14 11 L17 16 L21 13" stroke-dasharray="1.6 2"/>',
+  // Cadran + aiguille — un pilotage qu'on ajuste, pas une allocation
+  // figée : "agilité, pilotage du risque".
+  "fonds-flexibles": '<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17 L16 10"/><circle cx="12" cy="17" r="1.3" fill="currentColor"/>',
+  // Trajectoire en paliers qui s'arrête sur un point marqué : une
+  // formule dont l'issue (le point) est fixée d'avance, pas une courbe
+  // qui continue librement — "une formule connue à l'avance".
+  "produits-structures": '<path d="M4 18H9V8H21"/><circle cx="21" cy="8" r="1.4" fill="currentColor"/>',
+  // Pousse à deux feuilles — une croissance organique, lente, par
+  // opposition aux courbes de marché des autres classes : "performance
+  // longue" du private equity, pas une performance qui se lit d'un
+  // trimestre à l'autre.
+  "private-equity": '<path d="M12 21V12"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6Z"/><path d="M12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5Z"/>',
 };
 
 // Bloc "À terme" (dernière ligne des slides cloture-reflexion.js /

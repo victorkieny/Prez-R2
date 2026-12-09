@@ -4,7 +4,10 @@ import * as sectionTitle from "./slides/section-title.js";
 import * as chapitreRegles from "./slides/chapitre-regles.js";
 import * as epargneDormante from "./slides/epargne-dormante.js";
 import * as deuxPoches from "./slides/deux-poches.js";
+import * as classesActifs from "./slides/classes-actifs.js";
+import * as imagePleine from "./slides/image-pleine.js";
 import * as impactFiscal from "./slides/impact-fiscal.js";
+import * as repartition from "./slides/repartition.js";
 import * as fiscaliteRachats from "./slides/fiscalite-rachats.js";
 import * as transmission from "./slides/transmission.js";
 import * as scpiMecanisme from "./slides/scpi-mecanisme.js";
@@ -17,6 +20,7 @@ import * as financementSynthese from "./slides/financement-synthese.js";
 import * as perSimulation from "./slides/per-simulation.js";
 import * as perExemples from "./slides/per-exemples.js";
 import * as formule from "./slides/formule.js";
+import * as baremeIr from "./slides/bareme-ir.js";
 import * as clotureReflexion from "./slides/cloture-reflexion.js";
 import * as clotureDetail from "./slides/cloture-detail.js";
 import { playReveal } from "./reveal.js";
@@ -33,7 +37,10 @@ export const renderers = {
   "chap-regles": { render: chapitreRegles.render },
   "epargne-dormante": { render: epargneDormante.render },
   "deux-poches": { render: deuxPoches.render },
+  "classes-actifs": { render: classesActifs.render },
+  "image-pleine": { render: imagePleine.render },
   "impact-fiscal": { render: impactFiscal.render },
+  repartition: { render: repartition.render },
   "fiscalite-rachats": { render: fiscaliteRachats.render },
   transmission: { render: transmission.render },
   "scpi-mecanisme": { render: scpiMecanisme.render },
@@ -46,6 +53,7 @@ export const renderers = {
   "per-simulation": { render: perSimulation.render },
   "per-exemples": { render: perExemples.render },
   formule: { render: formule.render },
+  "bareme-ir": { render: baremeIr.render },
   "cloture-reflexion": { render: clotureReflexion.render },
   "cloture-detail": { render: clotureDetail.render },
 };
