@@ -44,7 +44,7 @@ Section de référence pour l'interview — Claude Code pose ces questions dans 
 - Q1. Nom du client (sert à nommer le fichier — ex. `dupont-jean`, sans accents/espaces).
 
 **Bloc 2 — Synthèse patrimoniale (slide 2, `constat`)**
-- Q2. Quels sont les 3 blocs à faire apparaître en haut de la slide de synthèse patrimoniale, et leurs valeurs ? (ex. effort d'épargne mensuelle : 1 000 € / capacité d'endettement : 20 % / durée avant la retraite : 6 ans — ou bien épargne de précaution souhaitée / réelle, etc. Libre selon ce qui est pertinent pour ce client.)
+- Q2. Quels sont les 3 blocs à faire apparaître en haut de la slide de synthèse patrimoniale, et leurs valeurs ? (ex. effort d'épargne mensuelle : 1 000 €/mois / capacité d'endettement : 20 % / durée avant la retraite : 6 ans — ou bien épargne de précaution souhaitée / réelle, etc. Libre selon ce qui est pertinent pour ce client.) Tout montant mensuel (`kpis[].valeur`) porte systématiquement le suffixe `/mois` (ex. "500 €/mois", jamais juste "500 €") — un montant ponctuel (épargne de précaution, etc.) n'en prend pas.
 - Q3. Lignes d'épargne existantes — répéter pour chacune : nom du support, montant. (La disponibilité réelle n'est pas à préciser à chaque fois : elle est déterminée automatiquement via la table de référence ci-dessous. Si un support ne figure pas dans la table, je te demande sa disponibilité réelle et l'ajoute à la table pour les prochains clients.)
 - Q4. Objectifs retenus (parmi : diversifier le patrimoine / optimiser la rentabilité / compléter les revenus / préparer la retraite / autre à préciser).
 
@@ -69,22 +69,20 @@ Rappel Règle 1 : toujours la disponibilité réelle, jamais un repère fiscal.
 Table vivante : tout nouveau support rencontré et clarifié avec Victor doit être ajouté ici dans la même forme.
 
 **Bloc 3 — Assurance vie**
-- Q5. Quelles données afficher sur la simulation "Valoriser son épargne à l'abri de la fiscalité" (`av-impact-40`) ? (capital en assurance-vie, capital équivalent bancaire net de fiscalité, écart, hypothèses de rendement/durée — valeurs sorties de ton simulateur habituel, jamais calculées par Claude Code, voir Règle 4.)
+- Q5 — pas de question posée : la simulation "Valoriser son épargne à l'abri de la fiscalité" (`av-impact-40`) s'applique automatiquement selon l'effort d'épargne mensuel retenu en Q2, sans redemander confirmation à chaque client :
+  - Effort d'épargne mensuel **≥ 1 000 €/mois** → 500 €/mois, 5 % de rendement annuel, 40 ans — Versé : 240 000 € · Capital AV : 724 799 € · Capital bancaire net fiscalité : 507 302 € · Écart : 217 497 €.
+  - Effort d'épargne mensuel **< 1 000 €/mois** → 100 €/mois, 5 % de rendement annuel, 40 ans — Versé : 48 000 € · Capital AV : 148 200 € · Capital bancaire net fiscalité : 103 200 € · Écart : 45 000 € (valeurs du gabarit `_demo.json`).
+  Ces deux jeux de valeurs sont fixes, sortis du simulateur habituel (Règle 4, jamais recalculées par Claude Code) — seul Victor peut les faire évoluer en modifiant directement cette section.
 
 La slide de transmission (`av-transmission`) n'est jamais modifiée — reprise telle quelle depuis `_demo.json`, aucune question.
 
 **Bloc 4 — SCPI**
-- Q6. Simulation de financement SCPI (`scpi-financement`) — un champ à la fois, pas de phrase à rédiger : pour chacun, réponds soit par le chiffre à afficher (sorti de ton simulateur habituel, jamais calculé par Claude Code, voir Règle 4), soit "on garde" / "inchangé" pour conserver la valeur du gabarit `_demo.json` indiquée entre parenthèses.
-  - Capital cible (`capitalCible`, gabarit : 85 000 €)
-  - Patrimoine réinvesti (`patrimoineReinvesti`, gabarit : 57 695 €)
-  - Durée en années (`dureeAnnees`, gabarit : 25 ans)
-  - Financement mensuel (`financementMensuel`, gabarit : 496 €)
-  - Revenu mensuel (`revenuMensuel`, gabarit : 361 €)
-  - Taux de distribution (`tauxDistribution`, gabarit : 5,1 %)
-  - Taux de financement (`tauxFinancement`, gabarit : 5,85 %)
-- Q6bis. Sur cette même slide, l'hypothèse "Sans financement" (colonne de gauche du diagramme de levier) doit-elle prendre en compte le réinvestissement des loyers ?
-  - Si **non** : `masquerLabelReinvesti: true` sur la slide `scpi-financement` — masque le repère d'ordonnée "Patrimoine immobilier constitué par réinvestissement des loyers" (le montant `patrimoineReinvesti` continue de servir au calcul de la hauteur de colonne et de l'effet de levier, seul ce libellé disparaît) et retire aussi la précision "fiscalité avant réinvestissement prise en compte (TMI 30 % + PS 17,2 %)" de la ligne d'hypothèses en bas de slide (n'a plus d'objet dans ce cas). Voir `client-B.json`.
-  - Si **oui** : ne rien ajouter (comportement par défaut, le repère s'affiche). Voir `client-C.json`.
+- Pas de question posée : la simulation de financement SCPI (`scpi-financement`) est désormais un gabarit fixe, identique pour tous les clients (comme les slides pédagogiques) — copié tel quel depuis `_demo.json`, jamais ajusté par client. Hypothèse "Sans financement" sans réinvestissement des loyers (ils sont perçus directement, pas de financement à compenser) — plus de variante à trancher au cas par cas (ancienne Q6bis, supprimée).
+  - Montant emprunté 100 000 € sur 25 ans (`dureeAnnees`), taux d'intérêt annuel 6 % (`tauxFinancement`), taux d'assurance emprunteur annuel 0,15 %/an (`assuranceEmprunteur`), taux de distribution annuel 5,5 % (`tauxDistribution`), revalorisation des parts 0,5 %/an (`revalorisationParts`).
+  - Financement mensuel 657 €/mois (`financementMensuel`), revenu locatif mensuel 461 €/mois (`revenuMensuel`) → effort d'épargne réel 196 €/mois.
+  - Montant emprunté 100 000 € (`montantEmprunte`, prix d'achat des parts) — affiché au-dessus de la colonne pendant toute la slide (états 1 et suivants) ; distinct de `capitalCible`, qui n'apparaît que dans le diagramme de levier (voir ligne suivante).
+  - Colonne "Avec financement" (diagramme de levier uniquement) : capital cible 113 280 € (`capitalCible`, revalorisation des parts déjà intégrée par le simulateur).
+  - Colonne "Sans financement" (deux montants empilés, jamais un seul) : effort d'épargne réel cumulé 50 232 € (`effortReelCumule`, base — peut différer d'un simple effort × durée, l'effort réel diminuant chaque année grâce à la revalorisation des parts côté financement) + loyers perçus et revalorisation des parts 35 243 € (`loyersEtRevalorisation`, par-dessus) = 85 475 € au total. Effet de levier = 113 280 − 85 475 = 27 805 € (+33 %).
 
 **Bloc 5 — PER**
 Aucune question pour l'instant — les questions propres au PER (dont `per-transmission`) seront fournies plus tard par Victor. Jusque-là, ce chapitre est repris tel quel depuis `_demo.json`.
@@ -94,7 +92,7 @@ Aucune question pour l'instant — les questions propres au PER (dont `per-trans
 - Q8. Préconisations retenues à ce stade — **une question par bloc**, dans cet ordre fixe : PER, Assurance vie, SCPI en direct, SCPI en financement. C'est aussi l'ordre d'affichage sur la slide (les blocs absents sont simplement sautés, pas d'ordre à redemander). Pour chaque bloc :
   1. « Est-ce qu'il y a le bloc <nom> ? » — si non, bloc suivant, rien à écrire.
   2. Si oui : « On garde le défaut ou il y a des modifications ? » — rappeler le bloc par défaut (nom, bullets, questions, voir table ci-dessous) à ce moment-là. Si modifications, les recueillir immédiatement (nom court reste, Règle 2 ; bullets remplacées/ajoutées ; questions adaptées).
-  - Cas particulier SCPI en direct : le 2e bullet n'a pas un seul défaut — c'est toujours l'une des deux variantes de la table (jamais les deux, jamais une autre formulation par défaut). Demander laquelle des deux s'applique à ce client, systématiquement (pas de règle automatique pour choisir).
+  - Cas particulier SCPI en direct : le 3e bullet n'a pas un seul défaut — c'est toujours l'une des deux variantes de la table (jamais les deux, jamais une autre formulation par défaut). Demander laquelle des deux s'applique à ce client, systématiquement (pas de règle automatique pour choisir).
   - Cas particulier PER : pas encore de bloc par défaut (bullets/questions à fournir par Victor) — traiter comme avant (« bloc inclus ou non », contenu à rédiger au cas par cas) jusqu'à ce qu'un défaut soit ajouté à la table.
   - Pas de montants à ce stade : ils sont ajustés dans un second temps, après le RDV (branche R3).
   - Cas particulier — préconisation déjà mise en place avant ce RDV (pas une question ouverte, un fait acquis) : prend `"statut": { "label": "Déjà en place", "detail": "<montant>" }` à la place de `questions`/`montant` — rendu sur une seule ligne ("✓ Déjà en place, <montant>"), en or, comme le nom de la préconisation (lui aussi passe en or) : le doré signale d'un coup d'œil ce qui a déjà été fait. Voir `client-D.json`. **Toujours placée en premier** dans `preconisations[]` (avant les blocs à questions ouvertes), sur `cloture-reflexion` comme sur `cloture-detail` — peu importe l'ordre PER/AV/SCPI direct/SCPI financement sinon appliqué.
@@ -111,13 +109,14 @@ Blocs repris par défaut depuis `_demo.json` (vouvoiement) ; si Q7 = tutoiement,
 | Assurance-vie | Rentabiliser votre épargne, tout en la gardant disponible | Rentabiliser ton épargne, tout en la gardant disponible |
 | Assurance-vie | Vous placer à l'abri de la fiscalité, et hors masse successorale | Te placer à l'abri de la fiscalité, et hors masse successorale |
 | Assurance-vie | Diversifier les moteurs de performance de votre patrimoine | Diversifier les moteurs de performance de ton patrimoine |
-| SCPI en direct | Allocation de SCPI européennes récentes et diversifiées, pour constituer du patrimoine | Allocation de SCPI européennes récentes et diversifiées, pour constituer ton patrimoine |
+| SCPI en direct | Créer un complément de revenus passifs grâce aux loyers perçus chaque mois | Créer un complément de revenus passifs grâce aux loyers perçus chaque mois |
+| SCPI en direct | Allocation de SCPI diversifiée géographiquement et sectoriellement pour constituer votre patrimoine immobilier | Allocation de SCPI diversifiée géographiquement et sectoriellement pour constituer ton patrimoine immobilier |
 | SCPI en direct — variante A | Vos revenus SCPI complètent l'effort d'épargne, en tenant compte de votre fiscalité | Tes revenus SCPI complètent l'effort d'épargne, en tenant compte de ta fiscalité |
 | SCPI en direct — variante B | Rentabiliser votre effort d'épargne, en tenant compte de votre fiscalité | Rentabiliser ton effort d'épargne, en tenant compte de ta fiscalité |
 | SCPI en financement | Une partie de votre effort d'épargne dope votre patrimoine grâce au levier du crédit | Une partie de ton effort d'épargne dope ton patrimoine grâce au levier du crédit |
 | SCPI en financement | Vos revenus SCPI compensent l'effort d'épargne du financement, et améliorent votre profil bancaire | Tes revenus SCPI compensent l'effort d'épargne du financement, et améliorent ton profil bancaire |
 
-Assurance-vie : 3 bullets par défaut (les 2 premières + celle sur la diversification). SCPI en direct : le 1er bullet est fixe, le 2e est **soit** la variante A **soit** la variante B — jamais les deux, jamais une troisième formulation par défaut — à demander au cas par cas (Q8, pas de règle automatique). SCPI en financement : 2 bullets fixes, pas de variante.
+Assurance-vie : 3 bullets par défaut (les 2 premières + celle sur la diversification). SCPI en direct : 3 bullets — les 2 premières (revenus passifs, puis allocation diversifiée géographiquement et sectoriellement) sont fixes, la 3e est **soit** la variante A **soit** la variante B — jamais les deux, jamais une quatrième formulation par défaut — à demander au cas par cas (Q8, pas de règle automatique). SCPI en financement : 2 bullets fixes, pas de variante.
 
 Questions par défaut (`cloture-reflexion`, `preconisations[].questions`) : Assurance-vie et SCPI en direct → "Quid du versement programmé ?" / "Quid du versement initial ?" ; SCPI en financement → "Quid de la participation mensuelle ?".
 

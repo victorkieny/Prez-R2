@@ -5,15 +5,16 @@ import { renderChapRail, renderRailEtapes, iconSvg } from "./_chapitre.js";
 // — deux cuves. Révélation progressive en 11 états (voir js/deck.js
 // stepForward/stepBackward) :
 //   états 1-6 : mécanisme purement illustratif (voir introRender) — un
-//   capital identique, des intérêts qui montent pareil des deux côtés
-//   (état 2), puis côté épargne bancaire ce qui reste une fois la flat
-//   tax déduite passe au vert (état 3), puis la portion effectivement
-//   partie en impôt apparaît en rouge par-dessus (état 4 — l'ordre est
-//   volontairement celui-ci : on voit d'abord "tout est vert", puis le
-//   rouge vient en retirer une partie), côté assurance vie un bouclier
-//   apparaît (état 5) puis les intérêts passent au vert (état 6, rien de
-//   tout ça n'était jamais menacé, mais on le MONTRE plutôt que de
-//   laisser deviner une absence). Cuves aussi hautes que celles du
+//   capital identique, des intérêts qui montent pareil des deux côtés,
+//   déjà verts dès leur apparition (état 2, plus de phase grise
+//   recolorée plus tard), puis la portion effectivement partie en impôt
+//   apparaît en rouge par-dessus côté épargne bancaire (état 4 — le
+//   rouge vient recouvrir une partie du vert, jamais l'inverse), côté
+//   assurance vie un bouclier apparaît (état 5, rien de tout ça n'était
+//   jamais menacé, mais on le MONTRE plutôt que de laisser deviner une
+//   absence — état 6 n'a plus d'effet visuel propre, laissé en place
+//   pour ne pas décaler la numérotation des états suivants). Cuves aussi
+//   hautes que celles du
 //   graphique chiffré (états 9-11) — seul le remplissage est
 //   illustratif, pas la taille. Pas de clic de pause entre l'état 6 et
 //   l'état 7 (l'hypothèse) : le dernier visuel du mécanisme n'a plus
@@ -44,15 +45,15 @@ const INTRO_INTEREST_H = 7.1; // cqw, intérêts qui montent (état 2)
 const INTRO_ESCAPE_H = 3.6; // cqw, portion des intérêts qui s'échappe (bancaire, état 3)
 const INTRO_KEPT_H = INTRO_INTEREST_H - INTRO_ESCAPE_H;
 
-// Remplissage capital+intérêts d'une cuve illustrative. escaping=true
-// (bancaire) : à l'état 3, TOUT le gris passe au vert (voir greenAt) ;
-// à l'état 4, un rectangle rouge se déploie de haut en bas par-dessus
-// pour montrer la portion qui, finalement, part en impôt (voir
-// erasedZone) — ordre volontaire : on voit d'abord "tout est gagné",
-// puis le rouge vient en retirer une partie, plutôt que l'inverse.
-// escaping=false (assurance vie) : les intérêts restent à INTEREST_H,
-// un bouclier apparaît au-dessus à l'état 5 pour dire explicitement
-// "rien ne s'échappe ici" plutôt que de ne rien montrer.
+// Remplissage capital+intérêts d'une cuve illustrative, déjà verte dès
+// l'état 2 (voir interestAttrs plus bas). escaping=true (bancaire) : à
+// l'état 4, un rectangle rouge se déploie de haut en bas par-dessus pour
+// montrer la portion qui, finalement, part en impôt (voir erasedZone) —
+// ordre volontaire : on voit d'abord "tout est gagné", puis le rouge
+// vient en retirer une partie, plutôt que l'inverse. escaping=false
+// (assurance vie) : les intérêts restent à INTEREST_H, un bouclier
+// apparaît au-dessus à l'état 5 pour dire explicitement "rien ne
+// s'échappe ici" plutôt que de ne rien montrer.
 function introCuveHtml({ fillColor, label, escaping, introState, animate }) {
   const interestShown = introState >= 1;
   const interestEntering = animate && introState === 1;
@@ -61,36 +62,17 @@ function introCuveHtml({ fillColor, label, escaping, introState, animate }) {
   const protectShown = !escaping && introState >= 4;
   const protectEntering = animate && !escaping && introState === 4;
 
-  // Bancaire : le gris passe au vert dès l'état 3 (avant que le rouge
-  // ne vienne en recouvrir une partie à l'état 4, voir escapeShown plus
-  // haut) — le vert reste alors visible seulement sur le KEPT_H non
-  // recouvert par le rouge, le reste est de toute façon caché dessous.
-  // Assurance vie : le bouclier posé (état 5) précède le passage au
-  // vert (état 6, greenAt=5) — jamais imposé, donc jamais rouge, mais on
-  // le montre explicitement plutôt que de laisser le gris tel quel
-  // jusqu'à la fin.
-  const greenAt = escaping ? 2 : 5;
-  const greenShown = introState >= greenAt;
-  const greenEntering = animate && introState === greenAt;
-
-  // Le gris ne rétrécit jamais côté bancaire (voir erasedZone plus bas :
-  // c'est un rectangle rouge par-dessus qui couvre la portion imposée,
-  // pas un rétrécissement — jamais de vide en dessous). Sa couleur, en
-  // revanche, passe du gris au vert à greenAt (voir greenEntering) — côté
-  // bancaire le vert ne se voit que sur le KEPT_H non recouvert par le
-  // rouge, le reste est de toute façon caché dessous ; côté assurance
-  // vie, c'est toute la bande qui verdit.
+  // Les intérêts apparaissent directement en vert, des deux côtés, dès
+  // leur montée (état 2) — plus de phase grise intermédiaire recolorée
+  // plus tard (bancaire à l'ancien état 3, assurance vie à l'ancien état
+  // 6) : le vert est déjà la couleur "rien n'est encore prélevé", que ce
+  // soit vrai jusqu'au bout (assurance vie) ou en partie repris ensuite
+  // (bancaire, voir erasedZone plus bas, qui recouvre une partie de ce
+  // vert par un rectangle rouge à l'état 4, sans changement ici).
   const posStyle = `bottom:${INTRO_CAPITAL_H}cqw;`;
-  const greyBg = "rgba(var(--chap-ink-rgb),.16)";
-  let interestAttrs;
-  if (interestEntering) {
-    interestAttrs = ` data-reveal data-reveal-height="${INTRO_INTEREST_H}cqw" style="${posStyle}height:0cqw;background:${greyBg}"`;
-  } else if (greenEntering) {
-    interestAttrs = ` data-reveal data-reveal-bg="var(--vert)" style="${posStyle}height:${INTRO_INTEREST_H}cqw;background:${greyBg}"`;
-  } else {
-    const bg = greenShown ? "var(--vert)" : greyBg;
-    interestAttrs = ` style="${posStyle}height:${interestShown ? INTRO_INTEREST_H : 0}cqw;background:${bg}"`;
-  }
+  const interestAttrs = interestEntering
+    ? ` data-reveal data-reveal-height="${INTRO_INTEREST_H}cqw" style="${posStyle}height:0cqw;background:var(--vert)"`
+    : ` style="${posStyle}height:${interestShown ? INTRO_INTEREST_H : 0}cqw;background:var(--vert)"`;
 
   // Zone effacée : un rectangle rouge, PAR-DESSUS le gris (plus bas dans
   // le HTML, voir le retour), se déploie de haut en bas (scaleY depuis
@@ -105,15 +87,13 @@ function introCuveHtml({ fillColor, label, escaping, introState, animate }) {
       : `<span class="cuve__erased" style="${erasedPos}transform:scaleY(1)"></span>`
     : "";
 
-  // Le bouclier se pose au milieu de la zone grise (intérêts), pas
-  // au-dessus : centré verticalement sur son point médian (bottom au
-  // centre de la bande + translateY(50%) en CSS, voir .cuve__shield).
-  // Doré à son apparition sur fond gris (état 5) — porte l'info clé
-  // (rien n'est jamais imposé) ; une fois le fond vert (état 6, voir
-  // greenShown), couleur du fond de LA SLIDE (papier, pas celui de la
-  // cuve) — se détache du vert plutôt que de s'y fondre.
+  // Le bouclier se pose au milieu de la bande d'intérêts (déjà verte,
+  // voir interestAttrs plus haut), pas au-dessus : centré verticalement
+  // sur son point médian (bottom au centre de la bande + translateY(50%)
+  // en CSS, voir .cuve__shield). Couleur papier (fond de LA SLIDE, pas
+  // celui de la cuve) pour se détacher du vert plutôt que de s'y fondre.
   const shield = protectShown
-    ? `<div class="cuve__shield" style="bottom:${INTRO_CAPITAL_H + INTRO_INTEREST_H / 2}cqw"><span class="cuve__shield-inner${protectEntering ? " is-entering" : ""}"${protectEntering ? " data-reveal" : ""}>${iconSvg("bouclier", greenShown ? "var(--papier)" : "var(--or)", 40)}</span></div>`
+    ? `<div class="cuve__shield" style="bottom:${INTRO_CAPITAL_H + INTRO_INTEREST_H / 2}cqw"><span class="cuve__shield-inner${protectEntering ? " is-entering" : ""}"${protectEntering ? " data-reveal" : ""}>${iconSvg("bouclier", "var(--papier)", 40)}</span></div>`
     : "";
 
   // Toujours rendu dès l'état 1 (juste invisible, voir --invisible),

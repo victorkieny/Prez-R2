@@ -48,13 +48,44 @@ const INTERETS_MAJORITY = `<path d="M 174.85 86.81 A 76 76 0 1 1 113.19 25.15 L 
 // bords droits du secteur), mais ça permet d'animer son remplissage en
 // rotation via stroke-dashoffset — même technique que couronneRingsHtml
 // — pour l'effet "la couleur verte vient recouvrir le bleu" (état 7).
-const COIN_ARC_PATH = `M 111.11 36.97 A ${RING_R} ${RING_R} 0 0 1 163.03 88.89`;
-const COIN_ARC_LEN = RING_R * ((70 * Math.PI) / 180);
-function interetsCoinArcHtml(color, sweepEntering) {
+function pointOnCircle(r, angleDeg) {
+  const rad = (angleDeg * Math.PI) / 180;
+  return { x: 100 + r * Math.cos(rad), y: 100 + r * Math.sin(rad) };
+}
+function coinArcPath(r) {
+  const p1 = pointOnCircle(r, -80);
+  const p2 = pointOnCircle(r, -10);
+  return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+}
+function coinArcLen(r) {
+  return r * ((70 * Math.PI) / 180);
+}
+function coinArcStrokeHtml(r, width, color, sweepEntering) {
+  const len = coinArcLen(r);
   const dashAttrs = sweepEntering
-    ? ` data-reveal data-reveal-dashoffset="0" style="stroke-dashoffset:${COIN_ARC_LEN.toFixed(2)}"`
+    ? ` data-reveal data-reveal-dashoffset="0" style="stroke-dashoffset:${len.toFixed(2)}"`
     : "";
-  return `<path d="${COIN_ARC_PATH}" fill="none" stroke="${color}" stroke-width="${RING_WIDTH}" stroke-linecap="butt" stroke-dasharray="${COIN_ARC_LEN.toFixed(2)}"${dashAttrs}/>`;
+  return `<path d="${coinArcPath(r)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="butt" stroke-dasharray="${len.toFixed(2)}"${dashAttrs}/>`;
+}
+function interetsCoinArcHtml(color, sweepEntering) {
+  return coinArcStrokeHtml(RING_R, RING_WIDTH, color, sweepEntering);
+}
+
+// Coin "avant 8 ans" (état 6) : la part imposée à 30 % n'est PAS toute la
+// croûte (ça donnerait l'impression, à tort, de tout perdre) — un tiers
+// de sa largeur, côté extérieur, en rouge (l'impôt), les deux tiers
+// restants, côté intérieur, en vert (ce qui reste) — split radial, pas
+// un simple dégradé, pour rester lisible d'un coup d'œil à la couleur
+// pleine du reste du schéma (couronnes, coin-or).
+const COIN_RED_WIDTH = RING_WIDTH / 3;
+const COIN_GREEN_WIDTH = (RING_WIDTH * 2) / 3;
+const COIN_RED_R = RING_R + RING_WIDTH / 2 - COIN_RED_WIDTH / 2;
+const COIN_GREEN_R = RING_R - RING_WIDTH / 2 + COIN_GREEN_WIDTH / 2;
+function coinArcSplitHtml() {
+  return (
+    coinArcStrokeHtml(COIN_GREEN_R, COIN_GREEN_WIDTH, "var(--vert)", false) +
+    coinArcStrokeHtml(COIN_RED_R, COIN_RED_WIDTH, "var(--rouge)", false)
+  );
 }
 
 // Le coin (capital + intérêts) est toujours affiché translaté sur sa
@@ -211,25 +242,30 @@ export function render(slide, opts = {}) {
   } else if (svgKey === "coin-bleu") {
     // Apparition du coin : capital et intérêts glissent ensemble jusqu'à
     // leur position détachée (voir coinGroupAttrs) — la portion
-    // majoritaire, elle, ne bouge jamais.
+    // majoritaire, elle, ne bouge jamais. La croûte du coin est
+    // partagée rouge/vert (voir coinArcSplitHtml) plutôt que tout rouge
+    // — seul le tiers extérieur part en impôt.
     const detaching = animate;
     capitalInner = CAPITAL_MAJORITY + `<g${coinGroupAttrs(detaching)}>${CAPITAL_COIN}</g>`;
-    interetsInner = INTERETS_MAJORITY + `<g${coinGroupAttrs(detaching)}>${interetsCoinArcHtml("var(--rouge)", false)}</g>`;
+    interetsInner = INTERETS_MAJORITY + `<g${coinGroupAttrs(detaching)}>${coinArcSplitHtml()}</g>`;
   } else if (svgKey === "coin-or") {
     // Passage bleu -> vert : le coin ne bouge plus (déjà détaché à
     // l'état précédent, voir coinGroupAttrs(false) — les deux groupes
     // restent statiques à leur position). Seule sa couleur change, et
     // seulement côté intérêts (le capital reste encre, inchangé) : le
-    // vert (même couleur que la portion majoritaire — l'abattement
+    // vert plein (même couleur que la portion majoritaire — l'abattement
     // n'est plus distingué d'un simple "non imposé", même code partout)
-    // se déploie en rotation par-dessus le bleu, même technique que les
-    // anneaux (voir couronneRingsHtml) appliquée à ce petit arc. Clé
+    // se déploie en rotation par-dessus la base rouge/vert de l'état
+    // précédent (coinArcSplitHtml, pas un plein rouge — sinon la
+    // transition depuis l'état 6 sauterait d'un coup au lieu de
+    // continuer depuis ce qui était déjà affiché), même technique que
+    // les anneaux (voir couronneRingsHtml) appliquée à ce petit arc. Clé
     // "coin-or" gardée telle quelle (comme "bleu" plus haut porte le
     // rouge) : c'est le nom de l'état, pas la couleur rendue.
     capitalInner = CAPITAL_MAJORITY + `<g${coinGroupAttrs(false)}>${CAPITAL_COIN}</g>`;
     interetsInner =
       INTERETS_MAJORITY +
-      `<g${coinGroupAttrs(false)}>${interetsCoinArcHtml("var(--rouge)", false)}${interetsCoinArcHtml("var(--vert)", animate)}</g>`;
+      `<g${coinGroupAttrs(false)}>${coinArcSplitHtml()}${interetsCoinArcHtml("var(--vert)", animate)}</g>`;
   }
 
   // Le bloc des règles fiscales est toujours rendu, même vide : sinon sa

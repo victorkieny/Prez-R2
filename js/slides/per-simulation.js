@@ -47,9 +47,9 @@ const BAR_WIDTH_CQW = 13;
 // Tous les montants dérivés d'un seul jeu d'entrées (slide.versementMensuel,
 // slide.tmiPct, slide.dureeAnnees) — jamais saisis en dur — SAUF le
 // rendement, qui suppose une capitalisation dans le temps (taux
-// composé mensuel) : comme le patrimoine reconstitué par réinvestissement
-// dans scpi-financement.js (patrimoineReinvesti), c'est un calcul fourni
-// par le client (slide.rendementTotal), pas recalculé ici.
+// composé mensuel) : comme les montants du "Sans financement" dans
+// scpi-financement.js (effortReelCumule/loyersEtRevalorisation), c'est un
+// calcul fourni par le client (slide.rendementTotal), pas recalculé ici.
 function values(slide) {
   const versementMensuel = slide.versementMensuel;
   const dureeAnnees = slide.dureeAnnees;

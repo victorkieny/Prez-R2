@@ -83,7 +83,11 @@ export function render(slide, opts = {}) {
       const entering = target != null && animate && stateIndex === target;
       return `<span class="cloture-d__row-question${!visible ? " cloture-d__row-question--invisible" : ""}${entering ? " is-entering" : ""}"${entering ? " data-reveal" : ""}>${escapeHtml(texte)}</span>`;
     }
-    return `<span class="cloture-d__row-montant">${escapeHtml(montant)}</span>`;
+    // Même style que "Versement initial/programmé" (cloture-d__row-question) :
+    // un montant simple ne passe plus en Bodoni grand format, sinon la
+    // colonne de droite mélange deux polices/tailles d'une préconisation
+    // à l'autre.
+    return `<span class="cloture-d__row-question">${escapeHtml(montant)}</span>`;
   };
 
   // Ligne "Versement programmé" (2e ligne, toujours après l'initial) accrochée à la 1ère puce, exactement comme

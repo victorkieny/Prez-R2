@@ -96,7 +96,7 @@ function supportHtml(s, { visible, entering }) {
     <div class="${cls}"${entering ? " data-reveal" : ""} style="border-top-color:${s.couleur}">
       <span class="constat__support-nom">${escapeHtml(s.nom)}</span>
       <span class="constat__support-montant">${euro.format(s.montant)}</span>
-      <span class="constat__support-meta">${formatPct(s.pct)} · ${escapeHtml(s.horizon)}</span>
+      <span class="constat__support-meta">${formatPct(s.pct)}${s.horizon ? ` · ${escapeHtml(s.horizon)}` : ""}</span>
     </div>
   `;
 }
