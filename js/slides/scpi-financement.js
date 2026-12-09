@@ -100,31 +100,42 @@ function values(slide) {
   const revenuMensuelViager = slide.revenuMensuelViager ?? revenuMensuel;
   const effort = financementMensuel - revenuMensuel;
   const duree = slide.dureeAnnees;
-  const effortTotal = effort * duree * 12;
   const capitalCible = slide.capitalCible;
-  // Patrimoine que le même effort d'épargne réel aurait constitué SANS
-  // financement, réinvestissement des loyers et fiscalité inclus (calcul
-  // fourni, pas dérivé ici) — la vraie base de comparaison pour l'effet
-  // de levier, plus élevée que la simple somme de l'effort versé
-  // (effortTotal, qui reste affiché comme repère intermédiaire sur
-  // l'axe, voir scpi-financement__levier-axis-label--bleu).
-  const patrimoineReinvesti = slide.patrimoineReinvesti;
-  const levier = capitalCible - patrimoineReinvesti;
-  const levierPct = (levier / patrimoineReinvesti) * 100;
+  // Montant emprunté (prix d'achat des parts, avant revalorisation) :
+  // affiché au-dessus de la colonne pendant tous les états (voir
+  // scpi-financement__capital-cible-value), distinct de capitalCible
+  // (patrimoine final une fois les parts revalorisées), qui lui n'apparaît
+  // que dans le diagramme de levier (colonne "Avec financement").
+  const montantEmprunte = slide.montantEmprunte;
+  // Hypothèse "Sans financement" : plus de réinvestissement des loyers —
+  // sans financement, les loyers sont perçus directement, pas reversés à
+  // une mensualité. Deux montants fournis par le simulateur (Règle 4,
+  // jamais calculés ici) : l'effort d'épargne réel cumulé (même base que
+  // la colonne "Avec financement" avant qu'elles ne divergent, voir
+  // effortBarH plus bas — le total peut différer d'un simple effort ×
+  // durée, l'effort réel diminuant chaque année grâce à la revalorisation
+  // des parts côté financement) et, par-dessus, les loyers perçus + la
+  // plus-value de revalorisation des parts.
+  const effortReelCumule = slide.effortReelCumule;
+  const loyersEtRevalorisation = slide.loyersEtRevalorisation;
+  const patrimoineSansFinancement = effortReelCumule + loyersEtRevalorisation;
+  const levier = capitalCible - patrimoineSansFinancement;
+  const levierPct = (levier / patrimoineSansFinancement) * 100;
   const hRev = (BAR_HEIGHT_CQW * revenuMensuel) / financementMensuel;
   const hEff = BAR_HEIGHT_CQW - hRev;
   return {
     duree,
     capitalRaw: capitalCible,
-    effortTotalRaw: effortTotal,
-    patrimoineReinvestiRaw: patrimoineReinvesti,
+    effortReelCumuleRaw: effortReelCumule,
+    patrimoineSansFinancementRaw: patrimoineSansFinancement,
     capital: euro.format(capitalCible),
+    montantEmprunte: euro.format(montantEmprunte),
     finM: `${euro.format(financementMensuel)}/mois`,
     revM: `${euro.format(revenuMensuel)}/mois`,
     revViagerM: `${euro.format(revenuMensuelViager)}/mois`,
     effM: `${euro.format(effort)}/mois`,
-    effortTotal: euro.format(effortTotal),
-    patrimoineReinvesti: euro.format(patrimoineReinvesti),
+    effortReelCumule: euro.format(effortReelCumule),
+    patrimoineSansFinancement: euro.format(patrimoineSansFinancement),
     levier: `+${euro.format(levier)}`,
     // Arrondi à l'entier : la statistique à droite des bâtons est une
     // accroche visuelle (+110 %), pas une donnée de précision.
@@ -208,8 +219,11 @@ export function render(slide, opts = {}) {
   const axisAttrs = axisShrinking ? ` data-reveal data-reveal-width="${AXIS_END_CQW}cqw"` : "";
   const axisStyle = axisShrinking ? `width:${STAGE_W}cqw` : `width:${axisWidth}cqw`;
 
-  // Patrimoine cible (85 000 €, v.capital — jamais saisi en dur) :
-  // affiché dès l'état 1, au-dessus de la colonne. Centré sur la colonne
+  // Montant emprunté (v.montantEmprunte — jamais saisi en dur) : affiché
+  // dès l'état 1, au-dessus de la colonne, pendant tous les états (y
+  // compris ceux du diagramme de levier) — distinct du patrimoine final
+  // revalorisé (v.capital), qui n'apparaît que dans ce diagramme. Centré
+  // sur la colonne
   // elle-même (barWidth/2), pas sur la scène : suit donc la même
   // transition que le repère de durée (tickAttrs/tickStyle ci-dessus)
   // quand la colonne se rétracte au tiers à l'état 3 — aux états 1-2 la
@@ -239,14 +253,15 @@ export function render(slide, opts = {}) {
   const showLevier = stateIndex >= 4;
   const levierEntering = animate && stateIndex === 4;
   const patrimoineBarH = LEVIER_BAR_MAX_CQW;
-  // Hauteur réelle des colonnes bleues : basée sur le patrimoine
-  // reconstitué avec réinvestissement des loyers (v.patrimoineReinvestiRaw),
+  // Hauteur réelle des colonnes bleues : basée sur le patrimoine total
+  // "Sans financement" (v.patrimoineSansFinancementRaw — effort réel
+  // cumulé + loyers perçus et revalorisation, plus de réinvestissement),
   // pas la simple somme de l'effort versé. effortBarH sert de démarcation
   // visuelle DANS les colonnes elles-mêmes (voir markerHtml et le
   // bleu/or de la colonne "Avec financement" plus bas), plus seulement à
   // positionner le repère "Effort d'épargne réel" sur l'axe.
-  const effortBarH = LEVIER_BAR_MAX_CQW * (v.effortTotalRaw / v.capitalRaw);
-  const reinvestiBarH = LEVIER_BAR_MAX_CQW * (v.patrimoineReinvestiRaw / v.capitalRaw);
+  const effortBarH = LEVIER_BAR_MAX_CQW * (v.effortReelCumuleRaw / v.capitalRaw);
+  const sansFinancementBarH = LEVIER_BAR_MAX_CQW * (v.patrimoineSansFinancementRaw / v.capitalRaw);
 
   // Trois temps, un par colonne puis l'écart entre les deux — pas un
   // double mouvement simultané, pour que chaque clic raconte UNE seule
@@ -255,13 +270,14 @@ export function render(slide, opts = {}) {
   // ligne pointillée (markerHtml), aucune des deux ne dépasse encore, le
   // "même effort des deux côtés" est donc littéralement la même hauteur.
   // État 6 (index 5) : SEULE "Sans financement" grandit, jusqu'au
-  // patrimoine reconstitué par réinvestissement (reinvestiBarH,
-  // 57 695 €) — son montant n'apparaît qu'à cet instant, pas avant (il
-  // n'aurait pas eu de sens tant que la colonne ne l'atteignait pas).
+  // patrimoine total sans financement (sansFinancementBarH, effort réel
+  // cumulé + loyers perçus et revalorisation) — son montant n'apparaît
+  // qu'à cet instant, pas avant (il n'aurait pas eu de sens tant que la
+  // colonne ne l'atteignait pas).
   // État 7 (index 6) : SEULE "Avec financement" grandit à son tour,
-  // jusqu'au patrimoine total (patrimoineBarH, 85 000 €) en UN seul
-  // mouvement (pas deux) — gain de réinvestissement et effet de levier
-  // se lisent ensemble, comme un seul saut au-delà de l'effort réel
+  // jusqu'au patrimoine total (patrimoineBarH) en UN seul mouvement (pas
+  // deux) — loyers perçus/revalorisation et effet de levier se lisent
+  // ensemble, comme un seul saut au-delà de l'effort réel
   // (voir gapHtml plus bas, qui ne grandit donc plus qu'à cet état).
   // L'annotation "Effet de levier" apparaît au même instant (même
   // déclencheur, showGold/goldEntering) : un repère de plus une fois le
@@ -276,15 +292,15 @@ export function render(slide, opts = {}) {
     effortBarAttrs = ` data-reveal data-reveal-height="${effortBarH}cqw"`;
     effortBarStyle = `height:0cqw`;
   } else if (leftGrowEntering) {
-    effortBarAttrs = ` data-reveal data-reveal-height="${reinvestiBarH}cqw"`;
+    effortBarAttrs = ` data-reveal data-reveal-height="${sansFinancementBarH}cqw"`;
     effortBarStyle = `height:${effortBarH}cqw`;
   } else {
     effortBarAttrs = "";
-    effortBarStyle = `height:${showLeftGrown ? reinvestiBarH : effortBarH}cqw`;
+    effortBarStyle = `height:${showLeftGrown ? sansFinancementBarH : effortBarH}cqw`;
   }
 
   const leftValue = showLeftGrown
-    ? `<span class="scpi-financement__levier-bar-value${leftGrowEntering ? " is-entering" : ""}"${leftGrowEntering ? " data-reveal" : ""}>${v.patrimoineReinvesti}</span>`
+    ? `<span class="scpi-financement__levier-bar-value${leftGrowEntering ? " is-entering" : ""}"${leftGrowEntering ? " data-reveal" : ""}>${v.patrimoineSansFinancement}</span>`
     : "";
 
   let patrimoineBarAttrs, patrimoineBarStyle;
@@ -307,20 +323,20 @@ export function render(slide, opts = {}) {
     ? `<span class="scpi-financement__levier-bar-value${goldEntering ? " is-entering" : ""}"${goldEntering ? " data-reveal" : ""}>${v.capital}</span>`
     : "";
 
-  // La double flèche n'illustre QUE l'écart entre le patrimoine reconstitué
-  // par réinvestissement des loyers (reinvestiBarH, le sommet réel de la
-  // colonne "Sans financement") et le patrimoine avec financement
-  // (patrimoineBarH) — pas tout l'écart doré visuel, qui descend plus bas
-  // jusqu'à l'effort d'épargne réel (effortBarH) pour rester cohérent avec
-  // la coloration de la colonne. Sans ce recalage, la flèche paraissait
-  // plus grande que la valeur qu'elle annote (+27 305 €, déjà
-  // capitalCible - patrimoineReinvesti — correcte, seul son tracé était
-  // trop long). bottom/height posés en style inline plutôt que par la
-  // hauteur du parent (voir gapStyle plus bas, qui suit un autre repère).
+  // La double flèche n'illustre QUE l'écart entre le patrimoine total
+  // "Sans financement" (sansFinancementBarH, le sommet réel de la colonne
+  // "Sans financement") et le patrimoine avec financement (patrimoineBarH)
+  // — pas tout l'écart doré visuel, qui descend plus bas jusqu'à l'effort
+  // d'épargne réel (effortBarH) pour rester cohérent avec la coloration de
+  // la colonne. Sans ce recalage, la flèche paraîtrait plus grande que la
+  // valeur qu'elle annote (déjà capitalCible - patrimoineSansFinancement —
+  // correcte, seul son tracé serait trop long). bottom/height posés en
+  // style inline plutôt que par la hauteur du parent (voir gapStyle plus
+  // bas, qui suit un autre repère).
   const showAnnotation = showGold;
   const annotationEntering = goldEntering;
-  const annotationBottomH = reinvestiBarH;
-  const annotationHeightH = Math.max(patrimoineBarH - reinvestiBarH, 0);
+  const annotationBottomH = sansFinancementBarH;
+  const annotationHeightH = Math.max(patrimoineBarH - sansFinancementBarH, 0);
   const annotationStyle = `bottom:${annotationBottomH}cqw;height:${annotationHeightH}cqw`;
   const annotationHtml = showAnnotation
     ? `
@@ -360,8 +376,9 @@ export function render(slide, opts = {}) {
     : "";
 
   // Ligne pointillée : démarcation entre l'effort d'épargne réel
-  // (effortBarH) et le patrimoine immobilier constitué par réinvestissement
-  // des loyers, sur les DEUX colonnes — même effort réel des deux côtés,
+  // (effortBarH) et ce qui vient au-dessus (levier côté financement,
+  // loyers perçus + revalorisation côté "Sans financement"), sur les DEUX
+  // colonnes — même effort réel des deux côtés,
   // donc même hauteur de repère. Dans .scpi-financement__levier-bar-wrap
   // (hauteur fixe, LEVIER_BAR_MAX_CQW), pas dans la barre elle-même
   // (hauteur animée) : reste au bon niveau pendant la croissance des
@@ -381,18 +398,16 @@ export function render(slide, opts = {}) {
   // côtés.
   const showMarkerValue = stateIndex === 4;
   const markerValueHtml = showMarkerValue
-    ? `<span class="scpi-financement__levier-marker-value" style="bottom:${effortBarH}cqw">${v.effortTotal}</span>`
+    ? `<span class="scpi-financement__levier-marker-value" style="bottom:${effortBarH}cqw">${v.effortReelCumule}</span>`
     : "";
 
-  // slide.masquerLabelReinvesti (optionnel, défaut false) : masque ce
-  // seul repère d'ordonnée, pour un client dont le "patrimoine reconstitué
-  // par réinvestissement des loyers" (slide.patrimoineReinvesti) prête à
-  // confusion une fois affiché (ex. valeur très proche de l'effort réel).
-  // La colonne "Sans financement" et son montant restent inchangés, seul
-  // ce libellé disparaît. Gaté aussi par showLeftGrown (état 6+) : à
-  // l'état 5, les deux colonnes sont encore à hauteur d'effort (52 800 €,
-  // voir markerValueHtml) — ce repère n'a de sens qu'une fois la colonne
-  // "Sans financement" effectivement montée à reinvestiBarH.
+  // Repère d'ordonnée "Loyers perçus et revalorisation des parts" :
+  // toujours affiché (plus de masquerLabelReinvesti — ce modèle "sans
+  // réinvestissement" est désormais fixe pour tous les clients, voir
+  // CLAUDE.md Q6bis). Gaté par showLeftGrown (état 6+) : à l'état 5, les
+  // deux colonnes sont encore à hauteur d'effort réel (voir
+  // markerValueHtml) — ce repère n'a de sens qu'une fois la colonne "Sans
+  // financement" effectivement montée à sansFinancementBarH.
   const levierHtml = showLevier
     ? `
       <div class="scpi-financement__levier${levierEntering ? " is-entering" : ""}"${levierEntering ? " data-reveal" : ""} style="left:${LEVIER_LEFT}cqw">
@@ -401,9 +416,9 @@ export function render(slide, opts = {}) {
           <div class="scpi-financement__levier-axis" style="height:${LEVIER_BAR_MAX_CQW}cqw">
             ${goldAxisLabel}
             ${
-              slide.masquerLabelReinvesti || !showLeftGrown
+              !showLeftGrown
                 ? ""
-                : `<span class="scpi-financement__levier-axis-label scpi-financement__levier-axis-label--desc scpi-financement__levier-axis-label--bleu" style="bottom:${reinvestiBarH}cqw">Patrimoine immobilier constitué<br>par réinvestissement des loyers</span>`
+                : `<span class="scpi-financement__levier-axis-label scpi-financement__levier-axis-label--desc scpi-financement__levier-axis-label--bleu" style="bottom:${sansFinancementBarH}cqw">Loyers perçus et<br>revalorisation des parts</span>`
             }
             <span class="scpi-financement__levier-axis-label scpi-financement__levier-axis-label--desc scpi-financement__levier-axis-label--bleu" style="bottom:${effortBarH}cqw">Effort d'épargne réel</span>
             <span class="scpi-financement__levier-axis-label" style="bottom:0">0 €</span>
@@ -452,14 +467,11 @@ export function render(slide, opts = {}) {
   // du diagramme de levier (bleu état 5, doré état 6, annotation état
   // 7) : une conclusion propre, pas accrochée au dernier temps du
   // graphe.
-  // "Fiscalité avant réinvestissement prise en compte" : n'a de sens que
-  // si l'hypothèse "Sans financement" modélise justement ce
-  // réinvestissement des loyers (voir goldAxisLabel/masquerLabelReinvesti
-  // plus haut) — sans quoi cette précision fiscale n'a plus d'objet et
-  // induirait en erreur.
-  const footnoteFiscalite = slide.masquerLabelReinvesti
-    ? "données brutes de fiscalité et de prélèvements sociaux."
-    : "données brutes de fiscalité et de prélèvements sociaux · fiscalité avant réinvestissement prise en compte (TMI 30 % + PS 17,2 %).";
+  // Plus de mention de réinvestissement : l'hypothèse "Sans financement"
+  // ne réinvestit plus les loyers (ils sont perçus directement), donc la
+  // précision fiscale "avant réinvestissement" n'a plus d'objet — fixe
+  // pour tous les clients désormais.
+  const footnoteFiscalite = "données brutes de fiscalité et de prélèvements sociaux.";
 
   // Ligne "taux de financement" de la note de bas de slide : par défaut,
   // v.tf porte déjà tout le taux affiché (ex. "5,85 %"), suivi du
@@ -473,6 +485,18 @@ export function render(slide, opts = {}) {
   const tauxFinancementLigne = slide.assuranceEmprunteur
     ? `taux de financement ${escapeHtml(v.tf)}/an · assurance emprunteur ${escapeHtml(slide.assuranceEmprunteur)}`
     : `taux de financement ${escapeHtml(v.tf)} assurance incluse · montants moyens sur les ${v.duree} premières années`;
+
+  // slide.revalorisationParts (optionnel) : certains clients ont une
+  // revalorisation des parts SCPI prise en compte par le simulateur dans
+  // capitalCible (capital final supérieur à la simple capitalisation de
+  // l'effort d'épargne réel, qui diminue d'ailleurs chaque année grâce à
+  // cette revalorisation) — le taux doit alors apparaître en hypothèse,
+  // sinon le capital cible affiché (v.capital) semble incohérent avec les
+  // autres montants. Par défaut (champ absent), comportement historique
+  // inchangé : "hors revalorisation", valeur jamais calculée ici (Règle 4).
+  const revalorisationLigne = slide.revalorisationParts
+    ? `revalorisation des parts ${escapeHtml(slide.revalorisationParts)}/an`
+    : "hors revalorisation";
 
   const showViager = stateIndex >= 7;
   const viagerEntering = animate && stateIndex === 7;
@@ -497,7 +521,7 @@ export function render(slide, opts = {}) {
 
       <div class="scpi-financement__stage">
         <div class="scpi-financement__capital-cible"${capitalAttrs} style="${capitalStyle}">
-          <span class="scpi-financement__capital-cible-value">${v.capital}</span>
+          <span class="scpi-financement__capital-cible-value">${v.montantEmprunte}</span>
         </div>
         ${
           stateIndex === 0
@@ -526,7 +550,7 @@ export function render(slide, opts = {}) {
         ${viagerHtml}
       </div>
 
-      <p class="scpi-financement__footnote">Hypothèses · taux de distribution SCPI ${escapeHtml(v.td)}/an hors revalorisation · ${tauxFinancementLigne} · ${footnoteFiscalite}</p>
+      <p class="scpi-financement__footnote">Hypothèses · taux de distribution SCPI ${escapeHtml(v.td)}/an ${revalorisationLigne} · ${tauxFinancementLigne} · ${footnoteFiscalite}</p>
     </div>
   `;
 }
