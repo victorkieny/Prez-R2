@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Accompagnement patrimonial",
-    "client": "Prénom Nom",
+    "client": "",
     "date": "2026-09-17",
     "chapitres": [
       {
@@ -22,7 +22,7 @@
     {
       "id": "cover",
       "type": "cover",
-      "kicker": "Prénom Nom",
+      "kicker": "",
       "title": "Accompagnement patrimonial"
     },
     {
@@ -244,7 +244,7 @@
         "Transmission"
       ],
       "railActive": 1,
-      "titre": "Composer avec plusieurs classes d'actifs",
+      "titre": "La diversification, moteur de performance",
       "classes": [
         {
           "icon": "obligations",
@@ -299,6 +299,80 @@
       "chapitreActif": 2,
       "image": "assets/performances-calendaires-classes-actifs.jpeg",
       "imageAlt": "Performances calendaires des principales classes d'actifs, 2016-2025"
+    },
+    {
+      "id": "av-resilience",
+      "type": "resilience",
+      "chapitreActif": 2,
+      "railEtapes": [
+        "Rendement",
+        "Fiscalité",
+        "Transmission"
+      ],
+      "railActive": 1,
+      "titre": "La diversification, moteur de performance",
+      "periode1Titre": "Crise des subprimes",
+      "periode1Debut": "15 sept. 2008",
+      "pointCreux": "9 mars 2009",
+      "periode2Titre": "Reprise après la crise",
+      "periode2Fin": "4 juil. 2011",
+      "contrats": [
+        {
+          "nom": "Assurance vie résiliente",
+          "phase1": -10,
+          "phase2": 40
+        },
+        {
+          "nom": "MSCI World (NR)",
+          "phase1": -40,
+          "phase2": 80
+        }
+      ],
+      "states": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "id": "av-resilience-covid",
+      "type": "resilience",
+      "chapitreActif": 2,
+      "railEtapes": [
+        "Rendement",
+        "Fiscalité",
+        "Transmission"
+      ],
+      "railActive": 1,
+      "titre": "La diversification, moteur de performance",
+      "periode1Titre": "Crise du Covid-19",
+      "periode1Debut": "19 févr. 2019",
+      "pointCreux": "24 mars 2020",
+      "periode2Titre": "Reprise après la crise",
+      "periode2Fin": "26 août 2020",
+      "contrats": [
+        {
+          "nom": "Assurance vie résiliente",
+          "phase1": -13,
+          "phase2": 15
+        },
+        {
+          "nom": "MSCI World (NR)",
+          "phase1": -32,
+          "phase2": 41
+        }
+      ],
+      "states": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ]
     },
     {
       "id": "av-impact-40",

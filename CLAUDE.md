@@ -38,7 +38,7 @@ pour ouvrir automatiquement la présentation.
 
 ### Procédure d'entretien client
 
-Section de référence pour l'interview — Claude Code pose ces questions dans l'ordre, une à la fois. Tous les chapitres (Assurance vie, SCPI, PER) sont **toujours** présents dans le fichier créé — le masquage éventuel d'un chapitre pour un RDV donné se fait en live, à la présentation, via les boutons "Masquer" du poste présentateur (pas au moment de la création du fichier). Les slides purement pédagogiques (pourquoi l'AV, épargne dormante, univers d'investissement, fiscalité des rachats, mécanisme SCPI, atouts SCPI, cadence SCPI, pourquoi le PER, plafond PER, ainsi que les slides "titre" de chapitre) restent identiques à `_demo.json` — copies telles quelles, aucune question à leur sujet.
+Section de référence pour l'interview — Claude Code pose ces questions dans l'ordre, une à la fois. Tous les chapitres (Assurance vie, SCPI, PER) sont **toujours** présents dans le fichier créé — le masquage éventuel d'un chapitre pour un RDV donné se fait en live, à la présentation, via les boutons "Masquer" du poste présentateur (pas au moment de la création du fichier). Les slides purement pédagogiques (pourquoi l'AV, épargne dormante, univers d'investissement, fiscalité des rachats, mécanisme SCPI, atouts SCPI, cadence SCPI, pourquoi le PER, plafond PER, résilience face à une crise (`av-resilience`, juste après "Composer avec plusieurs classes d'actifs" — même titre "La diversification, moteur de performance", prolonge la même idée), ainsi que les slides "titre" de chapitre) restent identiques à `_demo.json` — copies telles quelles, aucune question à leur sujet.
 
 **Bloc 1 — Identité**
 - Q1. Nom du client (sert à nommer le fichier — ex. `dupont-jean`, sans accents/espaces).

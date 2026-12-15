@@ -7,6 +7,7 @@ import * as deuxPoches from "./slides/deux-poches.js";
 import * as classesActifs from "./slides/classes-actifs.js";
 import * as imagePleine from "./slides/image-pleine.js";
 import * as impactFiscal from "./slides/impact-fiscal.js";
+import * as resilience from "./slides/resilience.js";
 import * as repartition from "./slides/repartition.js";
 import * as fiscaliteRachats from "./slides/fiscalite-rachats.js";
 import * as transmission from "./slides/transmission.js";
@@ -40,6 +41,7 @@ export const renderers = {
   "classes-actifs": { render: classesActifs.render },
   "image-pleine": { render: imagePleine.render },
   "impact-fiscal": { render: impactFiscal.render },
+  resilience: { render: resilience.render },
   repartition: { render: repartition.render },
   "fiscalite-rachats": { render: fiscaliteRachats.render },
   transmission: { render: transmission.render },

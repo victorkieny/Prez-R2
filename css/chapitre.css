@@ -37,6 +37,7 @@
 .slide__stage.slide--epargne-dormante,
 .slide__stage.slide--deux-poches,
 .slide__stage.slide--classes-actifs,
+.slide__stage.slide--resilience,
 .slide__stage.slide--image-pleine,
 .slide__stage.slide--impact-fiscal,
 .slide__stage.slide--repartition,
@@ -65,6 +66,7 @@
 .slide--epargne-dormante .slide__content,
 .slide--deux-poches .slide__content,
 .slide--classes-actifs .slide__content,
+.slide--resilience .slide__content,
 .slide--image-pleine .slide__content,
 .slide--impact-fiscal .slide__content,
 .slide--repartition .slide__content,
@@ -5357,7 +5359,13 @@
 
 .classes-actifs__icon {
   display: flex;
-  color: rgba(var(--chap-ink-rgb), 0.45);
+  /* Couleur pleine (pas de rgba) : un trait semi-transparent, quand deux
+     traits de l'icône se croisent, assombrit visiblement le croisement
+     (deux couches de transparence superposées) — moche. color-mix donne
+     le même gris perçu (mélange à l'identique du rgba(...,0.45) sur le
+     papier, seul fond de ce gabarit) mais en une teinte opaque unique,
+     donc un croisement de traits reste uniforme. */
+  color: color-mix(in srgb, rgb(var(--chap-ink-rgb)) 45%, var(--papier));
   transition: color var(--chap-duration-fade) linear;
 }
 
@@ -5398,3 +5406,241 @@
 .classes-actifs__card--active .classes-actifs__role {
   color: rgba(var(--chap-ink-rgb), 0.85);
 }
+
+/* ---------- Gabarit "Résilience face à une crise" (js/slides/
+   resilience.js) ----------
+   Tableau des 4 pourcentages bruts en haut (état 1, reste affiché
+   ensuite), graphique à 2 courbes en dessous (états 2-4), leçon en bas
+   (état 5). Couleur or = contrats[0] (le contrat proposé), bleu =
+   contrats[1] (indice de référence) — cohérente entre le tableau et le
+   graphique pour que l'œil relie les deux sans relire les libellés. */
+
+.resilience {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 2.8125cqw 4.84375cqw 3.4375cqw;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans-chapitre);
+}
+
+.resilience__intro {
+  padding-top: 2.34375cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.resilience__title {
+  font-size: max(1.7rem, 3.125cqw);
+}
+
+.resilience__table {
+  margin-top: 2.1875cqw;
+  align-self: center;
+  width: 68.75cqw;
+}
+
+/* position:relative (pas de grid) : les cellules de valeur (périodes,
+   badges) se positionnent en absolu sur les mêmes abscisses que le
+   graphique (left:X[n]%, voir resilience__cell--periode/--valeur
+   ci-dessous) — la table et le graphique font la même largeur
+   (68.75cqw, resilience__table/resilience__chart), donc les % se
+   superposent au pixel près, exactement comme resilience__axis-label.
+   min-height réservée pour le contenu le plus haut (l'en-tête, deux
+   lignes empilées) : display:flex ne sert ici qu'à centrer
+   verticalement resilience__cell--nom, seul enfant encore dans le flux
+   normal. */
+.resilience__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 4.7cqw;
+  padding: 0.78125cqw 0;
+  border-bottom: 0.078125cqw solid rgba(var(--chap-ink-rgb), 0.16);
+}
+
+.resilience__row--header {
+  border-bottom-color: rgba(var(--chap-ink-rgb), 0.3);
+}
+
+.resilience__cell--nom {
+  text-align: left;
+  font-weight: 450;
+  font-size: 1.425cqw;
+}
+
+.resilience__row--or .resilience__cell--nom {
+  color: var(--or);
+}
+
+.resilience__row--bleu .resilience__cell--nom {
+  color: var(--bleu);
+}
+
+.resilience__cell--periode,
+.resilience__cell--valeur {
+  position: absolute;
+  top: 50%;
+  left: 0; /* recalé par le style inline left:X[n]%, voir resilience.js */
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: max-content; /* position:absolute sans "right" : le navigateur
+    calcule sinon une largeur de repli à partir du bord du conteneur
+    (68.75cqw), pas de la position déjà décalée par le transform — un
+    texte un peu long (ex. "Reprise après la crise") se retrouvait coupé
+    en deux lignes alors que la place est bien là visuellement.
+    width:max-content force la boîte à la taille réelle de son contenu
+    (comme avant l'alignement sur X[n]%), nowrap en filet de sécurité. */
+  white-space: nowrap;
+}
+
+.resilience__cell--periode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15625cqw;
+}
+
+.resilience__cell--periode-titre {
+  font-weight: 600;
+  font-size: 1.425cqw;
+  color: rgba(var(--chap-ink-rgb), 0.85);
+}
+
+.resilience__cell--periode-dates {
+  font-size: 0.99375cqw;
+  color: rgba(var(--chap-ink-rgb), 0.55);
+}
+
+.resilience__badge {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 1.40625cqw;
+}
+
+/* Toujours rendu avec son texte final (voir resilience.js:rowHtml) : la
+   cellule garde ainsi sa hauteur réelle dès l'état 1, la ligne du
+   tableau ne grandit pas d'un coup quand le badge devient visible. */
+.resilience__badge--invisible {
+  opacity: 0;
+}
+
+.resilience__row--or .resilience__badge {
+  color: var(--or);
+}
+
+.resilience__row--bleu .resilience__badge {
+  color: var(--bleu);
+}
+
+.resilience__chart-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.resilience__chart {
+  width: 68.75cqw;
+}
+
+/* viewBox étiré sur toute la largeur (preserveAspectRatio="none") —
+   seule la forme relative des courbes compte, pas un ratio pixel-exact
+   (même logique que fd__fleche, js/slides/financement-duree.js). */
+.resilience__svg {
+  display: block;
+  width: 100%;
+  height: 17.1875cqw;
+  overflow: visible;
+}
+
+/* Repères d'échelle (resilience.js:gridlinesHtml) : rendus avant les
+   courbes dans le HTML (voir render()), donc en fond — très discrets
+   (pointillés, faible opacité) pour situer les courbes sans rivaliser
+   avec elles. */
+.resilience__gridline {
+  stroke: rgba(var(--chap-ink-rgb), 0.18);
+  stroke-width: 0.12;
+  stroke-dasharray: 0.6 0.9;
+}
+
+.resilience__gridline-label {
+  font-family: var(--font-sans-chapitre);
+  font-size: 2.1px;
+  text-anchor: end;
+  dominant-baseline: middle;
+  fill: rgba(var(--chap-ink-rgb), 0.45);
+}
+
+/* Bracket d'écart au creux (état 5 des 6, voir resilience.js:gapBracketHtml) :
+   en encre (n'appartient à aucun des deux contrats). */
+.resilience__bracket path {
+  fill: none;
+  stroke: rgb(var(--chap-ink-rgb));
+  stroke-width: 0.3;
+}
+
+.resilience__bracket text {
+  font-family: var(--font-sans-chapitre);
+  font-weight: 600;
+  font-size: 2.8px;
+  fill: rgb(var(--chap-ink-rgb));
+  dominant-baseline: middle;
+}
+
+.resilience__line {
+  fill: none;
+  stroke-width: 0.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Tracé de gauche à droite (resilience.js:drawnSegmentHtml, même
+   technique que transmission__tree-branch ci-dessus) : stroke-dasharray
+   = longueur réelle du segment, la transition ramène stroke-dashoffset
+   de cette longueur (trait invisible) à 0 (trait plein). *2.5 : plus
+   lent que la durée de base (voulue pour les fondus), pour laisser le
+   temps de voir le trait se dessiner plutôt que défiler d'un coup. */
+.resilience__line[data-reveal] {
+  transition: stroke-dashoffset calc(var(--chap-duration-move) * 2.5) linear;
+}
+
+/* Montants au creux/final (resilience.js:dipLabel/finalLabel) — même
+   taille de police pour les deux (harmonisée), text-anchor:middle,
+   centrés sur leur point comme resilience__dot. */
+.resilience__point-label {
+  font-family: var(--font-sans-chapitre);
+  font-weight: 600;
+  font-size: 2.6px;
+  text-anchor: middle;
+}
+
+/* Montant final : à côté du point (text-anchor:start, plutôt que
+   centré/au-dessus comme resilience__point-label) — seul le poids et
+   l'ancrage le distinguent du montant au creux, même taille de police
+   (voir resilience__point-label ci-dessus). dominant-baseline:middle :
+   resilience__point-label n'en pose pas (sa baseline alphabétique
+   suffit, le texte est déjà décalé au-dessus du point via y-2 en JS) —
+   ici y vaut le y du point tel quel, donc sans ce réglage le texte
+   semble "posé" sur le point plutôt que centré dessus. */
+.resilience__final-label {
+  font-weight: 700;
+  text-anchor: start;
+  dominant-baseline: middle;
+}
+
+.resilience__axis {
+  position: relative;
+  margin-top: 0.46875cqw;
+}
+
+.resilience__axis-label {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 1.1875cqw;
+  color: rgba(var(--chap-ink-rgb), 0.55);
+  white-space: nowrap;
+}
+
+
