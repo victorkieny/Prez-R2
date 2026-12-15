@@ -40,14 +40,14 @@ import { renderChapRail, renderRailEtapes } from "./_chapitre.js";
 //      le client — l'écart entre les deux devient visible et chiffré en
 //      euros à chaque point (pas en % : les pourcentages ne parlent pas
 //      autant aux clients qu'un montant).
-//   5. l'écart au creux se chiffre (resilience__bracket, ex. "30 €") —
+//   5. l'écart au creux se chiffre (resilience__bracket, ex. "300 €") —
 //      isolé dans son propre état pour laisser un temps de pause pile
 //      sur "voilà ce qu'il va falloir rattraper", avant de montrer
 //      comment chaque courbe s'y prend (état 6). N'existe QU'à cet état
 //      précis (stateIndex === 4, pas s(5)) : il disparaît dès l'état 6.
 //   6. tout le reste, d'un coup : les deux courbes se prolongent jusqu'au
 //      point final (phase 2, même animation de tracé qu'à l'état 4), le
-//      montant final (ex. 126 €/108 €) apparaît à côté de chaque point
+//      montant final (ex. 1 260 €/1 080 €) apparaît à côté de chaque point
 //      final, centré verticalement dessus (pas au-dessus, pour ne pas
 //      être confondu avec dipLabel), et le bracket du creux disparaît
 //      (voir état 5) — la conclusion visuelle de la slide, en un seul
@@ -72,12 +72,12 @@ const VB_H = 25;
 const Y_PAD = 3;
 const X = [12, 50, 88];
 
-// Les 3 valeurs d'une courbe (base 100 au départ), dérivées des deux
+// Les 3 valeurs d'une courbe (base 1 000 € au départ), dérivées des deux
 // pourcentages de phase — jamais une simulation financière (Règle 4,
 // CLAUDE.md) : simple composition arithmétique de deux pourcentages déjà
 // données, pas une projection de rendement.
 function pointsFor(contrat) {
-  const v0 = 100;
+  const v0 = 1000;
   const v1 = v0 * (1 + contrat.phase1 / 100);
   const v2 = v1 * (1 + contrat.phase2 / 100);
   return [v0, v1, v2];
@@ -98,7 +98,7 @@ function formatPct(v) {
   return `${v > 0 ? "+" : ""}${v} %`;
 }
 
-// Montants du graphique (base 100 €) — euro.format arrondit déjà à
+// Montants du graphique (base 1 000 €) — euro.format arrondit déjà à
 // l'euro (maximumFractionDigits: 0, voir js/editable.js).
 function eurLabel(v) {
   return euro.format(v);
@@ -165,8 +165,8 @@ function gapBracketHtml(contrats, toY, bx) {
 // Chaque badge est positionné en absolu à left:X[n]% (resilience__cell--
 // valeur, css/chapitre.css) — les mêmes abscisses que les points du
 // graphique (X[1] = creux, X[2] = fin) : -10 %/-40 % tombe exactement
-// à la verticale de 90 €/60 € (dipLabel), +40 %/+80 % à la verticale de
-// 126 €/108 € (finalLabel), demandé par Victor pour lire le tableau et
+// à la verticale de 900 €/600 € (dipLabel), +40 %/+80 % à la verticale de
+// 1 260 €/1 080 € (finalLabel), demandé par Victor pour lire le tableau et
 // le graphique comme un seul mouvement de haut en bas.
 function rowHtml(contrat, i, s, entering) {
   const couleur = i === 0 ? "or" : "bleu";
