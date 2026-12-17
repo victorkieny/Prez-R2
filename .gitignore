@@ -12,6 +12,11 @@ data/clients/*.json
 !data/clients/_demo.json
 !data/clients/exemple.json
 
+# Fichier compagnon (strategie-*.txt) et PDF du support, produits par le
+# projet "CGP - Supports stratégies clients" : données client réelles,
+# même garde-fou que data/clients/*.json.
+data/entrees/
+
 # PDF exportés (scripts/export_pdf.py) : contiennent les préconisations
 # réelles d'un client — même garde-fou que data/clients/*.json.
 PDF/

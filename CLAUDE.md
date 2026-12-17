@@ -12,17 +12,36 @@ Au lancement, `"Template slides.command"` copie `data/clients/<nom>.json` → `d
 
 ## Workflow par client
 
-1. **Double-cliquer sur l'alias Bureau "Prépa R2-3"** (script `Prépa R2-3.command`, ou l'exécuter directement depuis le projet) — demande le nom du client, puis R2 (nouveau client / refonte complète) ou R3 (finalisation post-RDV, voir plus bas). Copie le prompt correspondant dans le presse-papiers et ouvre Claude Code : Cmd+V puis Entrée pour le coller (reproduit ci-dessous pour référence).
-2. **Répondre aux questions** de la "Procédure d'entretien client" (plus bas), dans l'ordre — une seule fois par client. Claude Code crée et personnalise lui-même `data/clients/<nom-client>.json` à partir des réponses, sans que tu aies à écrire toi-même le JSON ou un prompt détaillé.
-3. **Vérifier** : lancer `./"Template slides.command" <nom-client>` (ou double-cliquer "Slides R2-3 clients.command" et taper le nom), relire chaque slide, comparer aux règles ci-dessous.
-4. **RDV** : présentation en local (voir "Lancement local").
-5. **Archiver ** : ne rien commiter (structurellement impossible, voir `.gitignore`). Garder le fichier sur disque (iCloud/Time Machine suffisent). Pour un second RDV avec le même client, **créer un nouveau fichier daté** (`dupont-jean-2.json` ou `dupont-jean-2026-09.json`) plutôt que d'écraser le premier.
+1. **Déposer les fichiers du support dans `data/entrees/`** (dossier ignoré par git, voir "Garde-fous de confidentialité") : le fichier compagnon `strategie-<nom-client>.txt` et, facultatif, le PDF `Strategie patrimoniale - <Nom complet> - <AAAA-MM-JJ>.pdf`, tous deux produits par le projet Claude « CGP - Supports stratégies clients » à chaque génération du support (brouillon comme final). `<nom-client>` est le slug du fichier compagnon (champ `CLIENT`, ex. `dupont-jean`). Le fichier compagnon est la source du contenu du diaporama : voir "Procédure de création depuis le fichier compagnon".
+2. **Double-cliquer sur l'alias Bureau "Prépa R2-3"** (script `Prépa R2-3.command`, ou l'exécuter directement depuis le projet) — demande le nom du client, puis R2 (nouveau client / refonte complète) ou R3 (finalisation post-RDV, voir plus bas). Copie le prompt correspondant dans le presse-papiers et ouvre Claude Code : Cmd+V puis Entrée pour le coller (reproduit ci-dessous pour référence).
+3. **Répondre aux seules questions résiduelles** : Claude Code lit le fichier compagnon, crée et personnalise lui-même `data/clients/<nom-client>.json` (voir "Procédure de création depuis le fichier compagnon") et ne te pose que ce qui manque, est ambigu ou absent des tables de référence. Sans fichier compagnon (client antérieur au fichier compagnon, ou fichier introuvable), il retombe sur la "Procédure d'entretien client" (voie de secours), dans l'ordre, une seule fois par client.
+4. **Vérifier** : lancer `./"Template slides.command" <nom-client>` (ou double-cliquer "Slides R2-3 clients.command" et taper le nom), relire chaque slide, comparer aux règles ci-dessous.
+5. **RDV** : présentation en local (voir "Lancement local").
+6. **Archiver ** : ne rien commiter (structurellement impossible, voir `.gitignore`). Garder le fichier sur disque (iCloud/Time Machine suffisent), ainsi que le fichier compagnon et le PDF de `data/entrees/` (la trace de ce dont le diaporama est issu). Pour un second RDV avec le même client, **créer un nouveau fichier daté** (`dupont-jean-2.json` ou `dupont-jean-2026-09.json`) plutôt que d'écraser le premier.
 
 **Modification ponctuelle après coup** (ex. changer un seul champ, corriger une coquille, passer du tutoiement au vouvoiement sur une slide) : pas besoin de repasser par R2 ni par l'entretien complet. Ouvrir Claude Code normalement (`claude`, sans script) dans le dossier du projet et demander directement la modification précise, en nommant le fichier client et le champ concerné — ex. « Dans data/clients/dupont-jean.json, passe cloture-reflexion et cloture-detail du tutoiement au vouvoiement ». R2/R3 servent à la création et à la finalisation post-RDV, pas aux retouches ponctuelles.
 
 ### Le prompt déclencheur (branche R2)
 
-Généré automatiquement par `Prépa R2-3.command` (nom du client déjà inséré), copié dans le presse-papiers — reproduit ici pour référence, pas besoin de le taper :
+Généré automatiquement par `Prépa R2-3.command` (nom du client déjà inséré), copié dans le presse-papiers — reproduit ici pour référence, pas besoin de le taper. **Le script doit contenir ce texte** (version du 17/12/2026, voie normale depuis le fichier compagnon) :
+
+```
+Nouveau client : <nom-client>. Le fichier compagnon
+data/entrees/strategie-<nom-client>.txt est la source du contenu (le PDF
+du même dossier n'est lu que pour lever un doute). Lis-le et applique la
+section "Procédure de création depuis le fichier compagnon" de CLAUDE.md :
+ne m'interviewe pas, ne me pose que les questions résiduelles qu'elle
+prévoit, une à la fois. Crée data/clients/<nom-client>.json (copie de
+data/clients/_demo.json, personnalisée avec le fichier compagnon) —
+uniquement ce fichier, ne touche à aucun autre fichier du projet.
+Applique les règles impératives de CLAUDE.md sans me les redemander.
+Si le fichier compagnon est introuvable, dis-le-moi et propose la voie de
+secours (procédure d'entretien) avant de poser la moindre question.
+Une fois le fichier écrit, lance ./"Template slides.command" <nom-client>
+pour ouvrir automatiquement la présentation.
+```
+
+Ancien prompt (voie de secours, client sans fichier compagnon) :
 
 ```
 Nouveau client : <nom-client>. Interviewe-moi selon la section "Procédure
@@ -36,9 +55,40 @@ Une fois le fichier écrit, lance ./"Template slides.command" <nom-client>
 pour ouvrir automatiquement la présentation.
 ```
 
-### Procédure d'entretien client
+### Procédure de création depuis le fichier compagnon (voie normale)
 
-Section de référence pour l'interview — Claude Code pose ces questions dans l'ordre, une à la fois. Tous les chapitres (Assurance vie, SCPI, PER) sont **toujours** présents dans le fichier créé — le masquage éventuel d'un chapitre pour un RDV donné se fait en live, à la présentation, via les boutons "Masquer" du poste présentateur (pas au moment de la création du fichier). Les slides purement pédagogiques (pourquoi l'AV, épargne dormante, univers d'investissement, fiscalité des rachats, mécanisme SCPI, atouts SCPI, cadence SCPI, pourquoi le PER, plafond PER, résilience face à une crise (`av-resilience`, juste après "Composer avec plusieurs classes d'actifs" — même titre "La diversification, moteur de performance", prolonge la même idée), ainsi que les slides "titre" de chapitre) restent identiques à `_demo.json` — copies telles quelles, aucune question à leur sujet.
+`data/entrees/strategie-<nom-client>.txt` est produit par le projet Claude « CGP - Supports stratégies clients » à chaque génération du support (brouillon avant le R3, y compris avant le R2 ; final après). Il contient déjà les réponses à Q1–Q10, préparées et validées avec Victor lors de la préparation du support. **Il fait foi** : ne pas rejouer l'entretien, ne jamais reposer une question dont la réponse y figure. Les montants viennent du générateur du support et des simulateurs de Victor : repris tels quels, jamais recalculés ni arrondis autrement (Règle 4). Le PDF du dossier ne sert qu'à lever un doute ; ne pas l'utiliser pour extraire ce que le fichier compagnon contient. Un brouillon pré-R2 porte des montants provisoires.
+
+Format : texte brut, blocs séparés par une ligne vide, chaque bloc introduit par sa clé suivie de `:` (`CLIENT`, `TUTOIEMENT`, `KPIS_CONSTAT`, `SUPPORTS_EXISTANTS`, `OBJECTIFS`, `EFFORT_EPARGNE_MENSUEL_TOTAL`, `PRECONISATIONS`, `BUDGET_CLOTURE`, `A_TERME`). Application, bloc par bloc :
+
+| Bloc du fichier compagnon | Équivaut à | Application |
+|---|---|---|
+| `CLIENT: <slug>` | Q1 | `<nom-client>` = ce slug (nom-prénom, minuscules, sans accents ni espaces), nom du fichier JSON. Le slug a perdu les accents : confirmer avec Victor la forme affichée sur les slides (`deck.meta.client`). |
+| `TUTOIEMENT: oui\|non` | Q7 | `oui` → tutoiement partout (bullets de la table, budget, "à terme") ; `non` → vouvoiement ; absent → demander. |
+| `KPIS_CONSTAT` (3 lignes « label \| valeur ») | Q2 | Les 3 lignes deviennent `kpis[]` telles quelles : précaution, épargne à investir, capacité d'épargne mensuelle. Le suffixe `/mois` du fichier est conservé (Règle : tout montant mensuel porte `/mois`). Pas de `note` (Règle 3). |
+| `SUPPORTS_EXISTANTS` (« support \| montant ») | Q3 | `supports[]`. L'ordre du fichier (liquidité décroissante) est conservé ; disponibilité via la table de référence (Règle 1). Support absent de la table : demander sa disponibilité réelle et l'ajouter à la table. Ordre en contradiction avec la Règle 1 : le signaler à Victor, ne pas réordonner en silence. Règle 4bis inchangée. |
+| `OBJECTIFS` | Q4 | Repris mot pour mot, dans l'ordre : validés un à un par Victor, jamais reformulés, jamais ramenés à la liste fermée de l'ancien Q4. Si le gabarit ne peut pas les afficher (longueur), le dire à Victor sans les raccourcir. |
+| `EFFORT_EPARGNE_MENSUEL_TOTAL` | Q5 | Seule valeur qui détermine le jeu de valeurs de `av-impact-40` (≥ 1 000 €/mois ou < 1 000 €/mois, voir Bloc 3). Versement mensuel total, financement compris ; ce n'est pas l'effort réel de la page 4 du PDF. |
+| `PRECONISATIONS` | Q8 | Voir ci-dessous. |
+| `BUDGET_CLOTURE` | Q9, Q5bis | La ligne « Capacité d'épargne mensuelle : … ; Capacité d'investissement initial : … » devient la 1re entrée de `budget[]`, telle quelle (une seule ligne). Une ligne `Fiscalité : …`, si présente, devient la 2e entrée ; absente : aucune question. `montantInitial` de `av-resilience` et `av-resilience-covid` se déduit de la capacité d'investissement initial (règle d'arrondi du Bloc 3, Q5bis). |
+| `A_TERME` | Q10 | 2 à 3 items → `aTerme.bullets` avec `"ligne": true` (registre par défaut de Q10). Ce sont les futures préconisations, absentes du PDF. |
+
+**`PRECONISATIONS`** : ordre fixe PER, Assurance-vie, SCPI en direct, SCPI en financement (c'est l'ordre d'affichage) ; `non` → bloc sauté.
+- `bullets: défaut` → bloc par défaut de la table de référence, dans le registre de `TUTOIEMENT`, avec les questions par défaut. Plus de question « garder le défaut ou modifier » : le défaut s'applique, sauf texte exact fourni dans le fichier.
+- **SCPI en direct** : la ligne `3e bullet (variante A|B)` désigne la variante de la table (version dans le bon registre). Le choix est déjà fait en amont (B si les loyers sont réinvestis, A sinon) : ne pas redemander laquelle.
+- **Assurance-vie à plusieurs contrats** (sous-blocs `- <nom du contrat> : <rôle>`) : une entrée de `preconisations[]` par contrat, `nom` = « Assurance-vie <nom du contrat> » (court, Règle 2), un seul bullet = la phrase de rôle du fichier, questions par défaut de l'assurance-vie. **Rendu non encore vu : à valider avec Victor au premier client concerné**, puis à consigner ici.
+- **PER** : pas de bloc par défaut dans la table, donc `bullets: défaut` ne se résout pas : demander à Victor les bullets et les questions (comportement historique) jusqu'à ce qu'un défaut PER soit ajouté à la table.
+- **`Déjà en place avant ce RDV`** : `néant` → rien. Sinon, pour chaque préconisation listée : `statut` « Déjà en place » avec le montant réel du fichier, placée en tête de `preconisations[]` (cas particulier de Q8, `client-D.json`).
+
+**Questions résiduelles autorisées** (une à la fois) : valeur absente, illisible ou incohérente dans le fichier ; support absent de la table ; bullets du PER ; forme affichée du nom du client ; contrat d'assurance-vie multiple (rendu). Rien d'autre. Les slides pédagogiques, `av-impact-40`, `scpi-financement` et `av-transmission` restent des copies de `_demo.json` (voir plus bas), comme dans la voie de secours.
+
+**Fichier compagnon mis à jour après la création** (ex. brouillon puis final) : ne jamais écraser `data/clients/<nom-client>.json`. Comparer le nouveau fichier compagnon au JSON existant, présenter les seules différences à Victor, puis les appliquer comme une modification ponctuelle après validation.
+
+### Procédure d'entretien client (voie de secours, sans fichier compagnon)
+
+**Voie de secours uniquement** : à utiliser quand aucun fichier compagnon n'existe pour le client. Avec un fichier compagnon, ne pas interviewer : Q1–Q10 y sont déjà répondues (voir "Procédure de création depuis le fichier compagnon"). Les blocs 3 à 6 et les tables de référence ci-dessous restent la référence des règles et des valeurs dans les deux voies.
+
+Section de référence pour l'interview — Claude Code pose ces questions dans l'ordre, une à la fois. Tous les chapitres (Assurance vie, SCPI, PER) sont **toujours** présents dans le fichier créé — le masquage éventuel d'un chapitre pour un RDV donné se fait en live, à la présentation, via les boutons "Masquer" du poste présentateur (pas au moment de la création du fichier). Les slides purement pédagogiques (pourquoi l'AV, épargne dormante, univers d'investissement, fiscalité des rachats, mécanisme SCPI, atouts SCPI, cadence SCPI, pourquoi le PER, plafond PER, ainsi que les slides "titre" de chapitre) restent identiques à `_demo.json` — copies telles quelles, aucune question à leur sujet. Les deux slides "résilience face à une crise" (`av-resilience`, juste après "Composer avec plusieurs classes d'actifs" — même titre "La diversification, moteur de performance", prolonge la même idée — et `av-resilience-covid`) sont pédagogiques dans leur contenu (dates, pourcentages, noms des contrats — copiés tels quels, aucune question) mais leur champ `montantInitial` (base du graphique, 1000 € par défaut) est dérivé automatiquement de la capacité d'investissement initial du client — voir la règle automatique dans le Bloc 3.
 
 **Bloc 1 — Identité**
 - Q1. Nom du client (sert à nommer le fichier — ex. `dupont-jean`, sans accents/espaces).
@@ -69,10 +119,11 @@ Rappel Règle 1 : toujours la disponibilité réelle, jamais un repère fiscal.
 Table vivante : tout nouveau support rencontré et clarifié avec Victor doit être ajouté ici dans la même forme.
 
 **Bloc 3 — Assurance vie**
-- Q5 — pas de question posée : la simulation "Valoriser son épargne à l'abri de la fiscalité" (`av-impact-40`) s'applique automatiquement selon l'effort d'épargne mensuel retenu en Q2, sans redemander confirmation à chaque client :
+- Q5 — pas de question posée : la simulation "Valoriser son épargne à l'abri de la fiscalité" (`av-impact-40`) s'applique automatiquement selon l'effort d'épargne mensuel retenu en Q2 (voie normale : `EFFORT_EPARGNE_MENSUEL_TOTAL` du fichier compagnon), sans redemander confirmation à chaque client :
   - Effort d'épargne mensuel **≥ 1 000 €/mois** → 500 €/mois, 5 % de rendement annuel, 40 ans — Versé : 240 000 € · Capital AV : 724 799 € · Capital bancaire net fiscalité : 507 302 € · Écart : 217 497 €.
   - Effort d'épargne mensuel **< 1 000 €/mois** → 100 €/mois, 5 % de rendement annuel, 40 ans — Versé : 48 000 € · Capital AV : 148 200 € · Capital bancaire net fiscalité : 103 200 € · Écart : 45 000 € (valeurs du gabarit `_demo.json`).
   Ces deux jeux de valeurs sont fixes, sortis du simulateur habituel (Règle 4, jamais recalculées par Claude Code) — seul Victor peut les faire évoluer en modifiant directement cette section.
+- Q5bis — pas de question posée : `montantInitial` sur `av-resilience` ET `av-resilience-covid` (même valeur sur les deux) se déduit automatiquement de la capacité d'investissement initial du client (Q9, Bloc 6 — l'ordre des questions n'a pas d'importance, le fichier n'est écrit qu'une fois toutes les réponses recueillies) : montant minimum 1 000 € ; au-delà, arrondi au multiple de 5 000 € inférieur (ex. 6 000 € → 5 000 € ; 20 000 € → 20 000 € ; 22 000 € → 20 000 € ; 26 000 € → 25 000 €). Pas une simulation financière (Règle 4) : simple base d'affichage pour le graphique, les pourcentages de crise restant ceux du gabarit.
 
 La slide de transmission (`av-transmission`) n'est jamais modifiée — reprise telle quelle depuis `_demo.json`, aucune question.
 
@@ -92,7 +143,7 @@ Aucune question pour l'instant — les questions propres au PER (dont `per-trans
 - Q8. Préconisations retenues à ce stade — **une question par bloc**, dans cet ordre fixe : PER, Assurance vie, SCPI en direct, SCPI en financement. C'est aussi l'ordre d'affichage sur la slide (les blocs absents sont simplement sautés, pas d'ordre à redemander). Pour chaque bloc :
   1. « Est-ce qu'il y a le bloc <nom> ? » — si non, bloc suivant, rien à écrire.
   2. Si oui : « On garde le défaut ou il y a des modifications ? » — rappeler le bloc par défaut (nom, bullets, questions, voir table ci-dessous) à ce moment-là. Si modifications, les recueillir immédiatement (nom court reste, Règle 2 ; bullets remplacées/ajoutées ; questions adaptées).
-  - Cas particulier SCPI en direct : le 3e bullet n'a pas un seul défaut — c'est toujours l'une des deux variantes de la table (jamais les deux, jamais une autre formulation par défaut). Demander laquelle des deux s'applique à ce client, systématiquement (pas de règle automatique pour choisir).
+  - Cas particulier SCPI en direct : le 3e bullet n'a pas un seul défaut — c'est toujours l'une des deux variantes de la table (jamais les deux, jamais une autre formulation par défaut). Avec fichier compagnon : la variante est donnée par le fichier (choix fait en amont : B si les loyers sont réinvestis, A sinon), ne pas la redemander. Voie de secours : demander laquelle des deux s'applique à ce client, systématiquement (pas de règle automatique pour choisir).
   - Cas particulier PER : pas encore de bloc par défaut (bullets/questions à fournir par Victor) — traiter comme avant (« bloc inclus ou non », contenu à rédiger au cas par cas) jusqu'à ce qu'un défaut soit ajouté à la table.
   - Pas de montants à ce stade : ils sont ajustés dans un second temps, après le RDV (branche R3).
   - Cas particulier — préconisation déjà mise en place avant ce RDV (pas une question ouverte, un fait acquis) : prend `"statut": { "label": "Déjà en place", "detail": "<montant>" }` à la place de `questions`/`montant` — rendu sur une seule ligne ("✓ Déjà en place, <montant>"), en or, comme le nom de la préconisation (lui aussi passe en or) : le doré signale d'un coup d'œil ce qui a déjà été fait. Voir `client-D.json`. **Toujours placée en premier** dans `preconisations[]` (avant les blocs à questions ouvertes), sur `cloture-reflexion` comme sur `cloture-detail` — peu importe l'ordre PER/AV/SCPI direct/SCPI financement sinon appliqué.
@@ -116,7 +167,7 @@ Blocs repris par défaut depuis `_demo.json` (vouvoiement) ; si Q7 = tutoiement,
 | SCPI en financement | Une partie de votre effort d'épargne dope votre patrimoine grâce au levier du crédit | Une partie de ton effort d'épargne dope ton patrimoine grâce au levier du crédit |
 | SCPI en financement | Vos revenus SCPI compensent l'effort d'épargne du financement, et améliorent votre profil bancaire | Tes revenus SCPI compensent l'effort d'épargne du financement, et améliorent ton profil bancaire |
 
-Assurance-vie : 3 bullets par défaut (les 2 premières + celle sur la diversification). SCPI en direct : 3 bullets — les 2 premières (revenus passifs, puis allocation diversifiée géographiquement et sectoriellement) sont fixes, la 3e est **soit** la variante A **soit** la variante B — jamais les deux, jamais une quatrième formulation par défaut — à demander au cas par cas (Q8, pas de règle automatique). SCPI en financement : 2 bullets fixes, pas de variante.
+Assurance-vie : 3 bullets par défaut (les 2 premières + celle sur la diversification). SCPI en direct : 3 bullets — les 2 premières (revenus passifs, puis allocation diversifiée géographiquement et sectoriellement) sont fixes, la 3e est **soit** la variante A **soit** la variante B — jamais les deux, jamais une quatrième formulation par défaut — donnée par le fichier compagnon (voie normale) ou demandée au cas par cas (Q8, voie de secours). SCPI en financement : 2 bullets fixes, pas de variante.
 
 Questions par défaut (`cloture-reflexion`, `preconisations[].questions`) : Assurance-vie et SCPI en direct → "Quid du versement programmé ?" / "Quid du versement initial ?" ; SCPI en financement → "Quid de la participation mensuelle ?".
 
@@ -184,8 +235,11 @@ Les valeurs affichées (capital, écart, revenu, taux, durée...) proviennent to
 data/clients/*.json       # tout fichier client réel est ignoré...
 !data/clients/_demo.json  # ...sauf le gabarit de référence
 data/deck.json             # jamais la source, copié au lancement
+data/entrees/               # fichier compagnon (strategie-*.txt) et PDF du support d'un client réel : jamais versionnés
 PDF/                        # exports (voir scripts/export_pdf.py) : contiennent des préconisations réelles
 .venv/                      # environnement Python local (screenshot.py, export_pdf.py)
 ```
+
+**Avant tout dépôt dans `data/entrees/`**, vérifier que la ligne figure bien dans `.gitignore` (`git check-ignore -v data/entrees/test.txt` doit répondre) ; sinon l'ajouter d'abord : le dépôt est public et ces fichiers contiennent des données client réelles.
 
 Un `git add -A` ne peut donc pas exposer un client réel par erreur — c'est structurel, pas une discipline à maintenir manuellement. En contrepartie : **on ne peut pas "archiver via git"** un fichier client (il sera toujours ignoré). L'archivage réel se fait sur disque (copies datées, iCloud/Time Machine).

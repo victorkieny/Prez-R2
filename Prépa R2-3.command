@@ -63,13 +63,17 @@ if [ "$MODE" = "2" ]; then
     echo "Attention : data/clients/${CLIENT}.json existe déjà — il sera repersonnalisé selon tes réponses."
   fi
   cat > "$PROMPT_FILE" <<PROMPT_EOF
-Nouveau client : ${CLIENT}. Interviewe-moi selon la section "Procédure
-d'entretien client" de CLAUDE.md, une question à la fois (attends ma
-réponse avant de poser la suivante, ne saute aucun bloc). Une fois
-toutes les réponses obtenues, crée data/clients/${CLIENT}.json (copie
-de data/clients/_demo.json, personnalisée avec mes réponses) —
+Nouveau client : ${CLIENT}. Le fichier compagnon
+data/entrees/strategie-${CLIENT}.txt est la source du contenu (le PDF
+du même dossier n'est lu que pour lever un doute). Lis-le et applique la
+section "Procédure de création depuis le fichier compagnon" de CLAUDE.md :
+ne m'interviewe pas, ne me pose que les questions résiduelles qu'elle
+prévoit, une à la fois. Crée data/clients/${CLIENT}.json (copie de
+data/clients/_demo.json, personnalisée avec le fichier compagnon) —
 uniquement ce fichier, ne touche à aucun autre fichier du projet.
 Applique les règles impératives de CLAUDE.md sans me les redemander.
+Si le fichier compagnon est introuvable, dis-le-moi et propose la voie de
+secours (procédure d'entretien) avant de poser la moindre question.
 Une fois le fichier écrit, lance ./"Template slides.command" ${CLIENT}
 pour ouvrir automatiquement la présentation.
 PROMPT_EOF
