@@ -143,7 +143,7 @@
       "railActive": 1,
       "titre": "Ne pas investir, c'est perdre à coup sûr",
       "lead": "Une perte invisible à court terme, mais réelle et chiffrable sur la durée.",
-      "diagrammeIntro": "Ce que valent 10 000 € laissés sur un compte courant, en pouvoir d'achat d'aujourd'hui, avec une inflation de 2,5 % par an :",
+      "diagrammeIntro": "Ce que valent 10 000 € laissés sur un compte courant, en pouvoir d'achat d'aujourd'hui, avec une inflation de 2 % par an :",
       "horizons": [
         {
           "label": "Aujourd'hui",
@@ -151,18 +151,18 @@
         },
         {
           "label": "Dans 10 ans",
-          "montant": 7810
+          "montant": 8200
         },
         {
           "label": "Dans 20 ans",
-          "montant": 6100
+          "montant": 6730
         },
         {
           "label": "Dans 30 ans",
-          "montant": 4770
+          "montant": 5520
         }
       ],
-      "hypothese": "Hypothèse : inflation de 2,5 % par an. Montants exprimés en pouvoir d'achat d'aujourd'hui.",
+      "hypothese": "Hypothèse : inflation de 2 % par an (objectif d'inflation de la Banque Centrale Européenne). Montants exprimés en pouvoir d'achat d'aujourd'hui.",
       "states": [
         {},
         {},
