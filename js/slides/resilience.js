@@ -88,6 +88,9 @@ const CURVE2_STATE = [11, 12];
 const VB_W = 100;
 const VB_H = 25;
 const Y_PAD = 3;
+// Marge basse plus large : le montant d'un creux se place SOUS son point
+// (voir labelsLayout) et doit rester dans le cadre, au-dessus de l'axe.
+const Y_PAD_BOTTOM = 5;
 const X = [12, 50, 88];
 
 // Les 3 valeurs d'une courbe (base montantInitial €, slide.montantInitial,
@@ -109,7 +112,7 @@ function scaleY(contrats, v0) {
   const min = Math.min(...all);
   const max = Math.max(...all);
   const span = max - min || 1;
-  return (v) => VB_H - Y_PAD - ((v - min) / span) * (VB_H - 2 * Y_PAD);
+  return (v) => VB_H - Y_PAD_BOTTOM - ((v - min) / span) * (VB_H - Y_PAD - Y_PAD_BOTTOM);
 }
 
 function formatPct(v) {
@@ -220,6 +223,85 @@ function rowHtml(contrat, i, s, entering) {
   `;
 }
 
+
+// Placement des montants du graphique, sans jamais toucher une courbe ni un
+// autre montant (demandé par Victor le 20/12/2026 : « 6 800 € » chevauchait
+// la courbe bleue ; « 10 005 € » et « 9 588 € » étaient collés). Calculé sur
+// la géométrie réelle des DEUX courbes (jamais selon l'état affiché), pour
+// qu'un montant ne change pas de place d'un clic à l'autre.
+//   - Creux : sous son point quand c'est un minimum (le côté libre du V),
+//     sinon au-dessus ; si ce côté touche l'autre courbe, l'autre côté ; si
+//     les deux touchent, celui qui touche le moins.
+//   - Fin : à droite de son point ; deux montants trop proches en hauteur
+//     sont écartés symétriquement (les points, eux, ne bougent pas).
+// Unités du viewBox (1 unité = 0,6875 cqw, ratio 4:1 préservé).
+const LABEL_FONT = 2.6; // = font-size de .resilience__point-label
+const LABEL_CAP = 1.9; // hauteur de capitales ≈ 0,72 × corps
+const LABEL_MARGIN = 0.7; // air minimum entre un montant et une courbe
+const FINAL_MIN_SEP = 4.0; // écart mini entre les centres de deux montants de fin
+
+function labelHalfWidth(text) {
+  return (text.length * LABEL_FONT * 0.6) / 2 + 0.4; // gras, chiffres larges
+}
+
+function segmentsOf(contrats, toY, v0) {
+  const segs = [];
+  for (const c of contrats) {
+    const [a, b, d] = pointsFor(c, v0);
+    segs.push([X[0], toY(a), X[1], toY(b)], [X[1], toY(b), X[2], toY(d)]);
+  }
+  return segs;
+}
+
+// Nombre d'échantillons de courbe qui tombent dans le cadre du montant.
+function hitsInBox(segs, box) {
+  let hits = 0;
+  for (const [x1, y1, x2, y2] of segs) {
+    const n = Math.max(2, Math.ceil(Math.abs(x2 - x1) / 0.2));
+    for (let k = 0; k <= n; k++) {
+      const t = k / n;
+      const x = x1 + (x2 - x1) * t;
+      const y = y1 + (y2 - y1) * t;
+      if (x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1) hits++;
+    }
+  }
+  return hits;
+}
+
+function labelsLayout(contrats, toY, v0) {
+  const segs = segmentsOf(contrats, toY, v0);
+  const dips = contrats.map((c) => {
+    const [a, b, d] = pointsFor(c, v0);
+    const y = toY(b);
+    const hw = labelHalfWidth(eurLabel(b));
+    const below = { y: y + 3.6, box: { x0: X[1] - hw, x1: X[1] + hw, y0: y + 3.6 - LABEL_CAP, y1: y + 3.6 } };
+    const above = { y: y - 2, box: { x0: X[1] - hw, x1: X[1] + hw, y0: y - 2 - LABEL_CAP, y1: y - 2 } };
+    const grow = (bx) => ({ x0: bx.x0 - LABEL_MARGIN, x1: bx.x1 + LABEL_MARGIN, y0: bx.y0 - LABEL_MARGIN, y1: bx.y1 + LABEL_MARGIN });
+    const isMin = b < a && b < d;
+    const [first, second] = isMin ? [below, above] : [above, below];
+    const hFirst = hitsInBox(segs, grow(first.box));
+    if (hFirst === 0) return first.y;
+    const hSecond = hitsInBox(segs, grow(second.box));
+    return hSecond < hFirst ? second.y : first.y;
+  });
+
+  // Montants de fin : y du point, puis écartement si trop proches.
+  const finals = contrats.map((c) => toY(pointsFor(c, v0)[2]));
+  const order = finals.map((y, i) => i).sort((i, j) => finals[i] - finals[j]);
+  const ys = finals.slice();
+  for (let k = 1; k < order.length; k++) {
+    const hi = order[k - 1];
+    const lo = order[k];
+    const gap = ys[lo] - ys[hi];
+    if (gap < FINAL_MIN_SEP) {
+      const push = (FINAL_MIN_SEP - gap) / 2;
+      ys[hi] -= push;
+      ys[lo] += push;
+    }
+  }
+  return { dips, finals: ys };
+}
+
 // Longueur d'un segment (Pythagore, dans le repère du viewBox) — sert de
 // stroke-dasharray/dashoffset pour l'animer en "tracé" de gauche à
 // droite (voir seg1/seg2 ci-dessous, même technique que
@@ -247,7 +329,7 @@ function drawnSegmentHtml(x1, y1, x2, y2, couleur, entering) {
 // après que son pourcentage est déjà affiché dans le tableau (table
 // complète avant toute courbe) ; un contrat après l'autre, jamais les
 // deux au même état.
-function curveHtml(contrat, i, toY, s, entering, v0) {
+function curveHtml(contrat, i, toY, s, entering, v0, labelPos) {
   const couleur = couleurFor(contrat, i) === "bleu" ? "var(--bleu)" : "var(--or)";
   const [, v1, v2] = pointsFor(contrat, v0);
   const y0 = toY(v0);
@@ -264,7 +346,7 @@ function curveHtml(contrat, i, toY, s, entering, v0) {
   // Montant au creux : affiché dès l'apparition de la courbe (son
   // curve1State) — au-dessus du point, jamais sur la ligne.
   const dipLabel = s(curve1State)
-    ? `<text class="resilience__point-label${entering(curve1State) ? " is-entering" : ""}"${entering(curve1State) ? " data-reveal" : ""} x="${X[1]}" y="${y1 - 2}" fill="${couleur}">${eurLabel(v1)}</text>`
+    ? `<text class="resilience__point-label${entering(curve1State) ? " is-entering" : ""}"${entering(curve1State) ? " data-reveal" : ""} x="${X[1]}" y="${labelPos.dips[i]}" fill="${couleur}">${eurLabel(v1)}</text>`
     : "";
   // Montant final : à côté du point (pas au-dessus, pour ne pas être
   // confondu avec dipLabel) — même taille de police que dipLabel
@@ -272,7 +354,7 @@ function curveHtml(contrat, i, toY, s, entering, v0) {
   // (resilience__final-label n'est plus qu'un modificateur de graisse +
   // d'ancrage horizontal).
   const finalLabel = s(curve2State)
-    ? `<text class="resilience__point-label resilience__final-label${entering(curve2State) ? " is-entering" : ""}"${entering(curve2State) ? " data-reveal" : ""} x="${X[2] + 2.2}" y="${y2}" fill="${couleur}">${eurLabel(v2)}</text>`
+    ? `<text class="resilience__point-label resilience__final-label${entering(curve2State) ? " is-entering" : ""}"${entering(curve2State) ? " data-reveal" : ""} x="${X[2] + 2.2}" y="${labelPos.finals[i]}" fill="${couleur}">${eurLabel(v2)}</text>`
     : "";
 
   return seg1 + dot0 + dot1 + seg2 + dot2 + dipLabel + finalLabel;
@@ -287,6 +369,7 @@ export function render(slide, opts = {}) {
   const contrats = slide.contrats || [];
   const v0 = slide.montantInitial ?? 1000;
   const toY = scaleY(contrats, v0);
+  const labelPos = labelsLayout(contrats, toY, v0);
 
   const rowsHtml = contrats.map((c, i) => rowHtml(c, i, s, entering)).join("");
 
@@ -318,7 +401,7 @@ export function render(slide, opts = {}) {
     <div class="resilience__chart">
       <svg class="resilience__svg" viewBox="0 0 ${VB_W} ${VB_H}" preserveAspectRatio="none">
         ${gridlinesHtmlStr}
-        ${contrats.map((c, i) => curveHtml(c, i, toY, s, entering, v0)).join("")}
+        ${contrats.map((c, i) => curveHtml(c, i, toY, s, entering, v0, labelPos)).join("")}
         ${creuxBracketHtml}
       </svg>
       ${axisHtml}
