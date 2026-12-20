@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer une présentation client</title>
+<link rel="icon" href="assets/logo-transparent.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&family=Nunito+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/collab.css">
+</head>
+<body class="collab">
+<main class="collab__page">
+  <header class="collab__head">
+    <img src="assets/logo-transparent.png" alt="" class="collab__logo">
+    <h1>Créer une présentation client</h1>
+    <p class="collab__intro">Renseigne les informations ci-dessous, puis clique sur « Présenter ». Les slides explicatives sont déjà prêtes.
+      Rien n'est envoyé nulle part : les informations restent dans ton navigateur.</p>
+  </header>
+
+  <form id="collabForm" novalidate autocomplete="off">
+
+    <section class="collab__section">
+      <h2>1 · Client</h2>
+      <div class="collab__row">
+        <label class="collab__field collab__field--grow">Nom du client
+          <input type="text" id="client" maxlength="80" placeholder="Prénom Nom">
+        </label>
+        <fieldset class="collab__field collab__choice">
+          <legend>Tu ou vous</legend>
+          <label><input type="radio" name="registre" value="vous" checked> Vouvoiement</label>
+          <label><input type="radio" name="registre" value="tu"> Tutoiement</label>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="collab__section">
+      <h2>2 · Synthèse patrimoniale <span class="collab__tag">slide 2, en haut</span></h2>
+      <div class="collab__grid">
+        <label class="collab__field" id="fieldPrecaution">Épargne de précaution
+          <input type="text" inputmode="numeric" id="precaution" placeholder="ex. 10 000">
+          <span class="collab__hint" id="hintPrecaution">€ · demandée seulement si tu n'affiches ni l'impôt ni le financement</span>
+        </label>
+        <label class="collab__field">Épargne à investir (hors précaution)
+          <input type="text" inputmode="numeric" id="investir" placeholder="ex. 20 000">
+          <span class="collab__hint">€</span>
+        </label>
+        <label class="collab__field">Capacité d'épargne mensuelle
+          <input type="text" inputmode="numeric" id="mensuelle" placeholder="ex. 800">
+          <span class="collab__hint">€ par mois, déclarée par le client</span>
+        </label>
+      </div>
+      <div class="collab__grid">
+        <div class="collab__optional">
+          <label class="collab__check"><input type="checkbox" id="impotOn"> Afficher l'impôt sur le revenu</label>
+          <div class="collab__sub" id="impotBloc" hidden>
+            <label class="collab__field">Montant (€)<input type="text" inputmode="numeric" id="impotMontant" placeholder="ex. 7 500"></label>
+            <label class="collab__field">Année des revenus<input type="text" inputmode="numeric" id="impotAnnee" maxlength="4" placeholder="ex. 2026"></label>
+          </div>
+        </div>
+        <div class="collab__optional">
+          <label class="collab__check"><input type="checkbox" id="financementOn"> Afficher la capacité de financement</label>
+          <div class="collab__sub" id="financementBloc" hidden>
+            <label class="collab__field">Mensualité maximale (€ par mois)<input type="text" inputmode="numeric" id="financementMontant" placeholder="ex. 900"></label>
+          </div>
+        </div>
+      </div>
+      <p class="collab__note" id="kpiResume"></p>
+    </section>
+
+    <section class="collab__section">
+      <h2>3 · Patrimoine actuel <span class="collab__tag">slide 2, tableau</span></h2>
+      <p class="collab__note">Les lignes sont classées automatiquement par disponibilité réelle (le plus disponible en premier). Pour un support absent de la liste, choisis « Autre ».</p>
+      <div id="lignesSupports" class="collab__lignes"></div>
+      <button type="button" class="collab__btn collab__btn--ghost" id="ajouterSupport">+ Ajouter une ligne</button>
+      <p class="collab__note collab__note--warn" id="noteSupports" hidden></p>
+    </section>
+
+    <section class="collab__section">
+      <h2>4 · Objectifs du client <span class="collab__tag">slide 2, en bas</span></h2>
+      <p class="collab__note">Ses mots, une ou deux phrases courtes. De 1 à 4 objectifs.</p>
+      <div id="lignesObjectifs" class="collab__lignes"></div>
+      <button type="button" class="collab__btn collab__btn--ghost" id="ajouterObjectif">+ Ajouter un objectif</button>
+    </section>
+
+    <section class="collab__section">
+      <h2>5 · Préconisations <span class="collab__tag">deux dernières slides</span></h2>
+      <div class="collab__precos">
+        <label class="collab__check collab__check--big"><input type="checkbox" id="precoPer"> PER</label>
+        <div class="collab__sub" id="perBloc" hidden>
+          <label class="collab__field">TMI du client
+            <select id="perTmi"><option value="">Choisir…</option><option>11</option><option>30</option><option>41</option><option>45</option></select>
+          </label>
+          <label class="collab__field">Versements complémentaires fin
+            <select id="perAnnee"></select>
+          </label>
+        </div>
+        <label class="collab__check collab__check--big"><input type="checkbox" id="precoAv"> Assurance-vie</label>
+        <label class="collab__check collab__check--big"><input type="checkbox" id="precoScpi"> SCPI en direct</label>
+        <label class="collab__check collab__check--big"><input type="checkbox" id="precoFin"> SCPI en financement</label>
+      </div>
+      <div class="collab__grid">
+        <label class="collab__field">Capacité d'investissement initial
+          <input type="text" inputmode="numeric" id="budgetInitial" placeholder="ex. 15 000">
+          <span class="collab__hint">€, déclarée par le client</span>
+        </label>
+        <label class="collab__field collab__field--wide">Ligne fiscalité (facultatif)
+          <input type="text" id="budgetFiscalite" maxlength="120" placeholder="ex. Impôt sur les revenus de 2026 : +7 500 €">
+        </label>
+      </div>
+    </section>
+
+    <details class="collab__section collab__apres" id="apresRdv">
+      <summary>6 · Après le RDV : montants retenus <span class="collab__tag">facultatif</span></summary>
+      <p class="collab__note">À remplir une fois les montants arrêtés avec le client : la dernière slide, chiffrée, apparaît alors dans la présentation.
+        Tant que tu n'as rien saisi ici, elle reste masquée.</p>
+      <div id="montantsBloc"></div>
+    </details>
+
+    <div class="collab__erreurs" id="erreurs" role="alert" hidden></div>
+
+    <div class="collab__actions">
+      <button type="submit" class="collab__btn collab__btn--primary" id="btnPresenter">Présenter</button>
+      <button type="button" class="collab__btn" id="btnExemplaire">Télécharger l'exemplaire HTML</button>
+      <label class="collab__btn collab__btn--ghost collab__file">Reprendre un fichier
+        <input type="file" id="fichier" accept=".html,.json,text/html,application/json" hidden>
+      </label>
+    </div>
+    <p class="collab__note" id="statut" aria-live="polite"></p>
+  </form>
+</main>
+<script type="module" src="js/collab/form.js"></script>
+</body>
+</html>

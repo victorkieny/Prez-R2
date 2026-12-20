@@ -12,7 +12,10 @@ import {
 } from "./deck.js";
 import { CHANNEL_NAME, MSG_GOTO, MSG_REQUEST_STATE, MSG_POINTER } from "./channel.js";
 import { initSplitter } from "./splitter.js";
+import { stockagePresentateur } from "./source.js";
 
+// Notes et position : localStorage pour les fichiers de Victor (inchangé) ; sessionStorage pour les decks des confrères (voir js/source.js).
+const stockage = stockagePresentateur();
 const NOTES_KEY = "prez-r2-notes";
 const POSITION_KEY = "prez-r2-position";
 
@@ -51,14 +54,14 @@ let pointerVisible = false;
 
 function loadNotes() {
   try {
-    return JSON.parse(localStorage.getItem(NOTES_KEY)) || {};
+    return JSON.parse(stockage.getItem(NOTES_KEY)) || {};
   } catch {
     return {};
   }
 }
 
 function saveNotes() {
-  localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  stockage.setItem(NOTES_KEY, JSON.stringify(notes));
 }
 
 // Position courante (slide + état de révélation progressive) : un
@@ -66,7 +69,7 @@ function saveNotes() {
 // plutôt que de revenir en dur sur la première slide.
 function loadPosition() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(POSITION_KEY));
+    const parsed = JSON.parse(stockage.getItem(POSITION_KEY));
     if (!parsed || typeof parsed.currentIndex !== "number" || typeof parsed.stateIndex !== "number") return null;
     return parsed;
   } catch {
@@ -75,7 +78,7 @@ function loadPosition() {
 }
 
 function savePosition() {
-  localStorage.setItem(POSITION_KEY, JSON.stringify({ currentIndex, stateIndex }));
+  stockage.setItem(POSITION_KEY, JSON.stringify({ currentIndex, stateIndex }));
 }
 
 function currentSlide() {

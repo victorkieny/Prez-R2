@@ -25,6 +25,7 @@ import * as baremeIr from "./slides/bareme-ir.js";
 import * as clotureReflexion from "./slides/cloture-reflexion.js";
 import * as clotureDetail from "./slides/cloture-detail.js";
 import { playReveal } from "./reveal.js";
+import { COLLAB_DECK_KEY, origineDeck, stockageSession } from "./source.js";
 
 // Registre partagé par index.html (aperçu solo), presenter.html et
 // audience.html. Chaque renderer expose `render(slide, opts)` -> HTML, et
@@ -87,11 +88,26 @@ export async function loadDeck() {
   // voir data/clients/.gitignore) : sur le site hébergé (GitHub Pages),
   // il répond 404, on retombe alors sur data/clients/_demo.json, la
   // seule fiche client versionnée par défaut.
-  let res = safeClient
-    ? await fetch(`data/clients/${safeClient}.json`)
-    : await fetch("data/deck.json");
-  if (!res.ok) res = await fetch("data/clients/_demo.json");
-  const deck = await res.json();
+  const origine = origineDeck();
+  let deck;
+  if (origine === "snapshot") {
+    // Exemplaire HTML autonome téléchargé après un RDV : le deck est embarqué dans le fichier (voir js/collab/snapshot.js).
+    deck = JSON.parse(JSON.stringify(window.__PREZ_SNAPSHOT__.deck));
+  } else if (origine === "collab") {
+    // Deck construit par le formulaire des confrères (collab.html), conservé le temps de l'onglet seulement.
+    const brut = stockageSession().getItem(COLLAB_DECK_KEY);
+    if (!brut) {
+      location.replace("collab.html");
+      return new Promise(() => {});
+    }
+    deck = JSON.parse(brut);
+  } else {
+    let res = safeClient
+      ? await fetch(`data/clients/${safeClient}.json`)
+      : await fetch("data/deck.json");
+    if (!res.ok) res = await fetch("data/clients/_demo.json");
+    deck = await res.json();
+  }
   const { client, date, chapitres } = deck.meta || {};
   deck.slides.forEach((slide) => {
     if (slide.type === "cover") return;
