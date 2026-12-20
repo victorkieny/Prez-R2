@@ -2523,6 +2523,18 @@
   position: relative;
   flex: none;
   border-radius: 50%;
+}
+
+/* L'anneau doré est un pseudo-élément (et non la bordure du conteneur)
+   pour pouvoir le faire grandir depuis le centre à l'entrée (voir le
+   bloc "scpi-mecanisme — entrées" plus bas) sans entraîner le
+   pictogramme central, déjà visible depuis l'état précédent. */
+.scpi-mecanisme__cercle-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
   border: 0.078125cqw solid var(--or);
 }
 
@@ -2559,6 +2571,111 @@
   font-size: 1.71875cqw;
   line-height: 1;
   text-align: center;
+}
+
+/* ---------- scpi-mecanisme — entrées "brique par brique" ----------
+   Pas de fondu ici (contrairement au vocabulaire générique de
+   [data-reveal].is-entering, neutralisé pour cette slide) : chaque pièce
+   se pose, le lien se trace, l'étiquette suit.
+   - cases : se déroulent depuis leur bord d'accroche (clip-path) ;
+   - pictogrammes / camembert / silhouettes : se plantent (scale, léger
+     rebond) ;
+   - flèches : trait tracé dans le sens du flux (stroke-dashoffset), la
+     pointe n'apparaît qu'à l'arrivée du trait ;
+   - libellés : révélés de gauche à droite.
+   Délais (--d) et durées (--dur) posés en style inline par
+   scpi-mecanisme.js, qui connaît la chronologie de chaque état. */
+.scpi-mecanisme [data-reveal].is-entering {
+  opacity: 1;
+  transform: none;
+}
+
+.scpi-mecanisme [data-reveal] {
+  --pose-ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --plant-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+/* Cases */
+.scpi-mecanisme__box[data-reveal] {
+  clip-path: inset(-1px);
+  transition: clip-path 520ms var(--pose-ease) var(--d, 0ms);
+}
+.scpi-mecanisme__box--vehicule[data-reveal].is-entering {
+  clip-path: inset(100% -1px -1px -1px); /* monte depuis le bas */
+}
+.scpi-mecanisme__box--center[data-reveal].is-entering,
+.scpi-mecanisme__box--amf[data-reveal].is-entering {
+  clip-path: inset(-1px 100% -1px -1px); /* se déroule depuis la gauche */
+}
+
+/* Pictogrammes qui se plantent */
+.scpi-mecanisme__solo[data-reveal],
+.scpi-mecanisme__flow-icon[data-reveal],
+.scpi-mecanisme__badge[data-reveal] {
+  scale: 1;
+  transition: scale 380ms var(--plant-ease) var(--d, 0ms);
+}
+.scpi-mecanisme__solo[data-reveal] {
+  transform-origin: calc(100% - 2.5cqw) 50%; /* centre du pictogramme */
+}
+.scpi-mecanisme__flow-icon[data-reveal] {
+  transform-origin: 50% 100%;
+}
+.scpi-mecanisme__badge[data-reveal] {
+  transform-origin: 50% 50%;
+}
+.scpi-mecanisme__solo[data-reveal].is-entering,
+.scpi-mecanisme__flow-icon[data-reveal].is-entering,
+.scpi-mecanisme__badge[data-reveal].is-entering {
+  scale: 0;
+}
+
+/* Libellés (révélés de gauche à droite) */
+.scpi-mecanisme__flow[data-reveal],
+.scpi-mecanisme__amf-note[data-reveal] {
+  clip-path: inset(-0.5cqw -0.5cqw -0.5cqw -0.5cqw);
+  transition: clip-path 420ms var(--pose-ease) var(--d, 0ms);
+}
+.scpi-mecanisme__flow[data-reveal].is-entering,
+.scpi-mecanisme__amf-note[data-reveal].is-entering {
+  clip-path: inset(-0.5cqw 100% -0.5cqw -0.5cqw);
+}
+
+/* Flèches : trait tracé, pointe à l'arrivée */
+.scpi-mecanisme__draw {
+  transition: stroke-dashoffset var(--dur, 600ms) cubic-bezier(0.45, 0, 0.25, 1) var(--d, 0ms);
+}
+.scpi-mecanisme__arrowhead[data-reveal] {
+  visibility: visible;
+  transition: visibility 0s linear var(--d, 0ms);
+}
+.scpi-mecanisme__arrowhead[data-reveal].is-entering {
+  visibility: hidden;
+}
+
+/* Cercle des associés : l'anneau grandit depuis le centre, puis les
+   silhouettes se plantent à tour de rôle dans le sens horaire ; celle
+   du centre (l'investisseur) ne bouge pas, elle était déjà là. */
+.scpi-mecanisme__cercle-ring::before {
+  scale: 1;
+  transition: scale 480ms var(--pose-ease) 0ms;
+}
+.scpi-mecanisme__cercle[data-reveal].is-entering .scpi-mecanisme__cercle-ring::before {
+  scale: 0;
+}
+.scpi-mecanisme__cercle-personne:not(.scpi-mecanisme__cercle-personne--centre) {
+  scale: 1;
+  transition: scale 340ms var(--plant-ease) calc(380ms + var(--i, 0) * 70ms);
+}
+.scpi-mecanisme__cercle[data-reveal].is-entering .scpi-mecanisme__cercle-personne:not(.scpi-mecanisme__cercle-personne--centre) {
+  scale: 0;
+}
+.scpi-mecanisme__cercle-titre {
+  clip-path: inset(-0.3cqw);
+  transition: clip-path 420ms var(--pose-ease) 520ms;
+}
+.scpi-mecanisme__cercle[data-reveal].is-entering .scpi-mecanisme__cercle-titre {
+  clip-path: inset(-0.3cqw 100% -0.3cqw -0.3cqw);
 }
 
 /* ---------- Gabarit "Les atouts" (chapitre SCPI) ---------- */

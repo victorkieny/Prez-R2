@@ -110,7 +110,16 @@ function actifIconSvg(key) {
 // propre logo plutôt qu'une icône de repère à côté du titre : le logo
 // se place alors AU-DESSUS du titre (tête empilée verticalement,
 // .scpi-mecanisme__box-head--stacked) au lieu d'à sa gauche.
-function boxHtml({ left, top, width, height, cls, icon, pngIcon, pngHeight, titre, texte, extra, entering }) {
+// Entrée "brique par brique" (voir css/chapitre.css, bloc "scpi-mecanisme —
+// entrées") : plus de fondu. Chaque pièce se pose (case qui se déroule
+// depuis son bord d'accroche, pictogramme qui se plante), le lien se
+// trace ensuite dans le sens du flux, l'étiquette apparaît en dernier.
+// delay = décalage (ms) dans l'état, posé en variable CSS --d.
+function delayStyle(delay) {
+  return delay ? `;--d:${Math.round(delay)}ms` : "";
+}
+
+function boxHtml({ left, top, width, height, cls, icon, pngIcon, pngHeight, titre, texte, extra, entering, delay = 0 }) {
   const boxCls = "scpi-mecanisme__box" + (cls ? " " + cls : "") + (entering ? " is-entering" : "");
   const headCls = "scpi-mecanisme__box-head" + (pngIcon ? " scpi-mecanisme__box-head--stacked" : "");
   const headIcon = pngIcon
@@ -119,7 +128,7 @@ function boxHtml({ left, top, width, height, cls, icon, pngIcon, pngHeight, titr
     ? iconSvg(icon, "rgba(var(--chap-ink-rgb),.65)")
     : "";
   return `
-    <div class="${boxCls}"${entering ? " data-reveal" : ""} style="left:${left}cqw;top:${top}cqw;width:${width}cqw;height:${height}cqw">
+    <div class="${boxCls}"${entering ? " data-reveal" : ""} style="left:${left}cqw;top:${top}cqw;width:${width}cqw;height:${height}cqw${delayStyle(delay)}">
       <span class="${headCls}">
         ${headIcon}
         <span class="scpi-mecanisme__box-titre">${escapeHtml(titre)}</span>
@@ -139,24 +148,54 @@ function boxHtml({ left, top, width, height, cls, icon, pngIcon, pngHeight, titr
 // avec une part qui sort du lot", pas une notion fiscale précise.
 const BADGE_MAJORITY = `<path d="M 100 100 L 151.21 90.97 A 52 52 0 1 1 109.03 48.79 Z" fill="rgb(var(--chap-ink-rgb))"/>`;
 const BADGE_COIN = `<path d="M 100 100 L 109.03 48.79 A 52 52 0 0 1 151.21 90.97 Z" fill="var(--or)" transform="translate(9.9,-9.9)"/>`;
-function pieBadgeHtml(left, top, size, entering) {
+function pieBadgeHtml(left, top, size, entering, delay = 0) {
   const cls = "scpi-mecanisme__badge" + (entering ? " is-entering" : "");
   return `
-    <svg class="${cls}"${entering ? " data-reveal" : ""} viewBox="0 0 200 200" style="left:${left}cqw;top:${top}cqw;width:${size}cqw;height:${size}cqw" aria-hidden="true">
+    <svg class="${cls}"${entering ? " data-reveal" : ""} viewBox="0 0 200 200" style="left:${left}cqw;top:${top}cqw;width:${size}cqw;height:${size}cqw${delayStyle(delay)}" aria-hidden="true">
       ${BADGE_MAJORITY}
       ${BADGE_COIN}
     </svg>
   `;
 }
 
-function flowLabelHtml(left, top, width, texte, accent, entering) {
+function flowLabelHtml(left, top, width, texte, accent, entering, delay = 0) {
   const cls = "scpi-mecanisme__flow" + (accent ? ` scpi-mecanisme__flow--${accent}` : "") + (entering ? " is-entering" : "");
-  return `<div class="${cls}"${entering ? " data-reveal" : ""} style="left:${left}cqw;top:${top}cqw;width:${width}cqw">${escapeHtml(texte)}</div>`;
+  return `<div class="${cls}"${entering ? " data-reveal" : ""} style="left:${left}cqw;top:${top}cqw;width:${width}cqw${delayStyle(delay)}">${escapeHtml(texte)}</div>`;
 }
 
-function lineGroupHtml(entering, markup) {
-  const cls = entering ? " is-entering" : "";
-  return `<g class="scpi-mecanisme__lines-group${cls}"${entering ? " data-reveal" : ""}>${markup}</g>`;
+// Flèche horizontale : trait + pointe séparés (plus de <marker>, qui ne
+// suit pas un tracé progressif). À l'entrée, le trait se dessine de
+// l'origine vers la pointe (stroke-dashoffset, même technique que
+// resilience.js) et la pointe n'apparaît qu'au moment où le trait
+// l'atteint (visibility, voir .scpi-mecanisme__arrowhead).
+// Pointe : mêmes proportions que l'ancien marker (7 x stroke-width).
+const ARROW_HEAD_LEN = 7.56;
+const ARROW_HEAD_HALF = 3.36;
+const DRAW_MS_PER_PX = 2.4;
+const DRAW_MIN_MS = 350;
+function arrowDrawMs(lengthPx) {
+  return Math.max(DRAW_MIN_MS, Math.round(lengthPx * DRAW_MS_PER_PX));
+}
+function arrowHtml({ x1, x2, y, color, entering, delay = 0 }) {
+  const dir = x2 >= x1 ? 1 : -1;
+  const xBase = x2 - dir * (ARROW_HEAD_LEN - 1.5);
+  const len = Math.abs(xBase - x1);
+  const dur = arrowDrawMs(len);
+  const head = `${x2},${y} ${x2 - dir * ARROW_HEAD_LEN},${y - ARROW_HEAD_HALF} ${x2 - dir * ARROW_HEAD_LEN},${y + ARROW_HEAD_HALF}`;
+  const lineReveal = entering
+    ? ` class="scpi-mecanisme__draw" data-reveal data-reveal-dashoffset="0" style="stroke-dasharray:${len};stroke-dashoffset:${len};--d:${Math.round(delay)}ms;--dur:${dur}ms"`
+    : "";
+  const headReveal = entering
+    ? ` class="scpi-mecanisme__arrowhead is-entering" data-reveal style="--d:${Math.round(delay + dur - 40)}ms"`
+    : "";
+  return `<g><line x1="${x1}" y1="${y}" x2="${xBase}" y2="${y}" stroke="${color}" stroke-width="1.2"${lineReveal}/><polygon points="${head}" fill="${color}"${headReveal}/></g>`;
+}
+// Durée de tracé d'une flèche horizontale entre deux abscisses (px du
+// viewBox) : sert à caler l'étiquette qui suit.
+function arrowTotalMs(x1, x2, delay = 0) {
+  const dir = x2 >= x1 ? 1 : -1;
+  const xBase = x2 - dir * (ARROW_HEAD_LEN - 1.5);
+  return delay + arrowDrawMs(Math.abs(xBase - x1));
 }
 
 // Géométrie des trois cases du socle (investisseur / SCPI / société de
@@ -286,7 +325,7 @@ const GESTION_ARROW_Y_PX = 246 + ARROW_ROW_LOWER_PX;
 // sans en refaire l'asset. Un masque n'a pas de largeur intrinsèque
 // auto-déduite comme <img> (height:auto), d'où iconAspect (largeur/
 // hauteur du PNG source) fourni explicitement par l'appelant.
-function arrowAnnotationHtml({ png, arrowYPx, centerXCqw, text, textColorClass, entering, iconHeightCqw = ICON_HEIGHT_CQW, maskColor, iconAspect = 1 }) {
+function arrowAnnotationHtml({ png, arrowYPx, centerXCqw, text, textColorClass, entering, iconHeightCqw = ICON_HEIGHT_CQW, maskColor, iconAspect = 1, delay = 0 }) {
   const arrowYCqw = arrowYPx / CQW_PX;
   const leftCqw = centerXCqw - FLOW_LABEL_WIDTH_CQW / 2;
   const iconTopCqw = arrowYCqw - GAP_CQW - iconHeightCqw;
@@ -296,9 +335,9 @@ function arrowAnnotationHtml({ png, arrowYPx, centerXCqw, text, textColorClass, 
     ? `<span class="scpi-mecanisme__flow-icon-mask" style="width:${iconHeightCqw * iconAspect}cqw;height:${iconHeightCqw}cqw;background-color:${maskColor};-webkit-mask-image:url('${src}');mask-image:url('${src}')"></span>`
     : `<img src="${src}" alt="" style="height:${iconHeightCqw}cqw" />`;
   const iconHtml = png
-    ? `<div class="scpi-mecanisme__flow-icon${entering ? " is-entering" : ""}"${entering ? " data-reveal" : ""} style="left:${leftCqw}cqw;width:${FLOW_LABEL_WIDTH_CQW}cqw;top:${iconTopCqw}cqw">${iconInner}</div>`
+    ? `<div class="scpi-mecanisme__flow-icon${entering ? " is-entering" : ""}"${entering ? " data-reveal" : ""} style="left:${leftCqw}cqw;width:${FLOW_LABEL_WIDTH_CQW}cqw;top:${iconTopCqw}cqw${delayStyle(delay)}">${iconInner}</div>`
     : "";
-  const textHtml = flowLabelHtml(leftCqw, textTopCqw, FLOW_LABEL_WIDTH_CQW, text, textColorClass, entering);
+  const textHtml = flowLabelHtml(leftCqw, textTopCqw, FLOW_LABEL_WIDTH_CQW, text, textColorClass, entering, delay + 120);
   return iconHtml + textHtml;
 }
 
@@ -330,11 +369,11 @@ const CENTER_PERSON_SIZE_CQW = SOLO_ICON_SIZE_CQW;
 // flèche investisseur<->SCPI (INVEST_SCPI_ARROW_Y_PX) qu'il porte à
 // l'état 2 — la flèche doit traverser le pictogramme en son centre, pas
 // plus bas.
-function investisseurSoloHtml(entering) {
+function investisseurSoloHtml(entering, delay = 0) {
   const cls = "scpi-mecanisme__solo" + (entering ? " is-entering" : "");
   const topCqw = INVEST_SCPI_ARROW_Y_PX / CQW_PX - SOLO_ICON_SIZE_CQW / 2;
   return `
-    <div class="${cls}"${entering ? " data-reveal" : ""} style="left:${INVESTISSEUR_LEFT}cqw;top:${topCqw}cqw;width:${INVESTISSEUR_WIDTH}cqw;height:${SOLO_ICON_SIZE_CQW}cqw">
+    <div class="${cls}"${entering ? " data-reveal" : ""} style="left:${INVESTISSEUR_LEFT}cqw;top:${topCqw}cqw;width:${INVESTISSEUR_WIDTH}cqw;height:${SOLO_ICON_SIZE_CQW}cqw${delayStyle(delay)}">
       ${iconSvg("personne", "rgb(var(--chap-ink-rgb))")}
     </div>
   `;
@@ -345,7 +384,7 @@ function associeCercleHtml(entering) {
     const angle = (2 * Math.PI * i) / CIRCLE_PERSON_COUNT - Math.PI / 2;
     const dx = CIRCLE_PERSON_RING_RADIUS_CQW * Math.cos(angle);
     const dy = CIRCLE_PERSON_RING_RADIUS_CQW * Math.sin(angle);
-    return `<span class="scpi-mecanisme__cercle-personne" style="transform:translate(calc(-50% + ${dx}cqw), calc(-50% + ${dy}cqw))">${iconSvg(
+    return `<span class="scpi-mecanisme__cercle-personne" style="transform:translate(calc(-50% + ${dx}cqw), calc(-50% + ${dy}cqw));--i:${i}">${iconSvg(
       "personne",
       "rgba(var(--chap-ink-rgb),.65)"
     )}</span>`;
@@ -428,7 +467,36 @@ export function render(slide, opts = {}) {
   const gestionEntering = animate && stateIndex === 4;
   const amfEntering = animate && stateIndex === 5;
 
-  const investisseurSlot = showAssocie ? associeCercleHtml(associeEntering) : investisseurSoloHtml(socleEntering);
+  // Géométrie des flèches (px du viewBox, voir ARROW_GAP_PX) et
+  // chronologie d'entrée de chaque état (ms) : pièce posée -> lien tracé
+  // dans le sens du flux -> étiquette. Les délais ne servent qu'à
+  // l'animation (animate) ; sans animation ils sont inertes.
+  const investisseurRightPx = (INVESTISSEUR_LEFT + INVESTISSEUR_WIDTH) * CQW_PX;
+  const scpiLeftPx = SCPI_LEFT * CQW_PX;
+  const scpiRightPx = (SCPI_LEFT + SCPI_WIDTH) * CQW_PX;
+  const gestionLeftPx = GESTION_LEFT * CQW_PX;
+  const xInvestStart = investisseurRightPx + ARROW_GAP_PX;
+  const xScpiLeft = scpiLeftPx - ARROW_GAP_PX;
+  const xGestionStart = gestionLeftPx - ARROW_GAP_PX;
+  const xScpiRight = scpiRightPx + ARROW_GAP_PX;
+  const BOX_WIPE_MS = 520;
+  const T_SOLO = 320; // état 1 : pictogramme investisseur après la case SCPI
+  const T_SOUSCRIPTION = arrowTotalMs(xInvestStart, xScpiLeft, 0);
+  const T_COPRO = 520; // état 3 : après le début de l'anneau
+  const T_BADGE = 900;
+  const T_DISTRIB = arrowTotalMs(xScpiLeft, xInvestStart, 0);
+  const T_GESTION_ARROW = 380;
+  const T_GESTION_LABEL = arrowTotalMs(xGestionStart, xScpiRight, T_GESTION_ARROW);
+  const AMF_PATH1_LEN = BOX_TOP_PX - 72;
+  const AMF_PATH2_LEN = 1020 - 578 + (BOX_TOP_PX - 112);
+  const AMF_MS_PER_PX = 1.3;
+  const T_AMF_P1 = 380;
+  const AMF_P1_MS = Math.max(280, Math.round(AMF_PATH1_LEN * AMF_MS_PER_PX));
+  const T_AMF_P2 = T_AMF_P1 + AMF_P1_MS;
+  const AMF_P2_MS = Math.max(280, Math.round(AMF_PATH2_LEN * AMF_MS_PER_PX));
+  const T_AMF_NOTE = T_AMF_P1 + 120;
+
+  const investisseurSlot = showAssocie ? associeCercleHtml(associeEntering) : investisseurSoloHtml(socleEntering, T_SOLO);
 
   const scpiBox = boxHtml({
     left: SCPI_LEFT,
@@ -439,6 +507,7 @@ export function render(slide, opts = {}) {
     titre: "SCPI",
     extra: `<div class="scpi-mecanisme__actifs">${actifsHtml}</div>`,
     entering: socleEntering,
+    delay: 0,
   });
 
   // Même hauteur que la case SCPI (SCPI_HEIGHT_CQW), pas
@@ -457,6 +526,7 @@ export function render(slide, opts = {}) {
         pngHeight: GESTION_LOGO_HEIGHT_CQW,
         titre: "Société de gestion",
         entering: gestionEntering,
+        delay: 0,
       })
     : "";
 
@@ -485,6 +555,7 @@ export function render(slide, opts = {}) {
         titre: "AMF",
         texte: "Autorité des marchés financiers",
         entering: amfEntering,
+        delay: 0,
       })
     : "";
 
@@ -497,7 +568,7 @@ export function render(slide, opts = {}) {
   // reste au-dessus de cette ligne, jamais recalculé si l'icône change à
   // nouveau de taille sans repasser par ce commentaire.
   const amfNote = showAmf
-    ? `<span class="scpi-mecanisme__amf-note${amfEntering ? " is-entering" : ""}"${amfEntering ? " data-reveal" : ""} style="left:46.25cqw;top:5.3125cqw"><img class="scpi-mecanisme__amf-note-icon" src="assets/icons/${encodeURIComponent(
+    ? `<span class="scpi-mecanisme__amf-note${amfEntering ? " is-entering" : ""}"${amfEntering ? " data-reveal" : ""} style="left:46.25cqw;top:5.3125cqw${delayStyle(T_AMF_NOTE)}"><img class="scpi-mecanisme__amf-note-icon" src="assets/icons/${encodeURIComponent(
         "agrément.png"
       )}" alt="" />Agrément et contrôle</span>`
     : "";
@@ -515,6 +586,7 @@ export function render(slide, opts = {}) {
         text: "Souscription de part",
         textColorClass: "noir",
         entering: souscriptionEntering,
+        delay: T_SOUSCRIPTION,
       })
     : "";
   const coproHtml = showCopro
@@ -525,6 +597,7 @@ export function render(slide, opts = {}) {
         text: "Copropriétaire",
         textColorClass: "noir",
         entering: coproEntering,
+        delay: T_COPRO,
       })
     : "";
   const distributionHtml = showDistribution
@@ -535,6 +608,7 @@ export function render(slide, opts = {}) {
         text: "Distribution de revenus",
         textColorClass: "or",
         entering: distributionEntering,
+        delay: T_DISTRIB,
         iconHeightCqw: DISTRIBUTION_ICON_HEIGHT_CQW,
         iconAspect: DISTRIBUTION_ICON_ASPECT,
         maskColor: "var(--or)",
@@ -548,6 +622,7 @@ export function render(slide, opts = {}) {
         text: "Gestion clé en main",
         textColorClass: "noir",
         entering: gestionEntering,
+        delay: T_GESTION_LABEL,
       })
     : "";
 
@@ -555,38 +630,38 @@ export function render(slide, opts = {}) {
   // case qu'elle touche — jamais à l'intérieur, jamais flottant à une
   // distance différente d'une flèche à l'autre (voir ARROW_GAP_PX plus
   // haut).
-  const investisseurRightPx = (INVESTISSEUR_LEFT + INVESTISSEUR_WIDTH) * CQW_PX;
-  const scpiLeftPx = SCPI_LEFT * CQW_PX;
-  const scpiRightPx = (SCPI_LEFT + SCPI_WIDTH) * CQW_PX;
-  const gestionLeftPx = GESTION_LEFT * CQW_PX;
-
+  const INK = "rgb(var(--chap-ink-rgb))";
   const investScpiArrow = showInvestScpiArrow
-    ? lineGroupHtml(
-        investScpiArrowEntering,
-        `<line x1="${investisseurRightPx + ARROW_GAP_PX}" y1="${INVEST_SCPI_ARROW_Y_PX}" x2="${scpiLeftPx - ARROW_GAP_PX}" y2="${INVEST_SCPI_ARROW_Y_PX}" stroke="rgb(var(--chap-ink-rgb))" stroke-width="1.2" marker-end="url(#scpi-ar-d)"/>`
-      )
+    ? arrowHtml({ x1: xInvestStart, x2: xScpiLeft, y: INVEST_SCPI_ARROW_Y_PX, color: INK, entering: investScpiArrowEntering, delay: 0 })
     : "";
 
   const distributionArrow = showDistribution
-    ? lineGroupHtml(
-        distributionEntering,
-        `<line x1="${scpiLeftPx - ARROW_GAP_PX}" y1="${DISTRIBUTION_ARROW_Y_PX}" x2="${investisseurRightPx + ARROW_GAP_PX}" y2="${DISTRIBUTION_ARROW_Y_PX}" stroke="var(--or)" stroke-width="1.2" marker-end="url(#scpi-ar-g)"/>`
-      )
+    ? arrowHtml({ x1: xScpiLeft, x2: xInvestStart, y: DISTRIBUTION_ARROW_Y_PX, color: "var(--or)", entering: distributionEntering, delay: 0 })
     : "";
 
+  // Sens du flux : de la société de gestion vers la SCPI (la pointe est
+  // côté SCPI, comme avant).
   const gestionArrow = showGestion
-    ? lineGroupHtml(
-        gestionEntering,
-        `<line x1="${gestionLeftPx - ARROW_GAP_PX}" y1="${GESTION_ARROW_Y_PX}" x2="${scpiRightPx + ARROW_GAP_PX}" y2="${GESTION_ARROW_Y_PX}" stroke="rgb(var(--chap-ink-rgb))" stroke-width="1.2" marker-end="url(#scpi-ar-d)"/>`
-      )
+    ? arrowHtml({ x1: xGestionStart, x2: xScpiRight, y: GESTION_ARROW_Y_PX, color: INK, entering: gestionEntering, delay: T_GESTION_ARROW })
     : "";
 
+  // Pointillés AMF : pour les tracer progressivement malgré le
+  // stroke-dasharray du pointillé, les deux tracés sont révélés par un
+  // masque (traits pleins blancs) dont le stroke-dashoffset s'anime —
+  // depuis la case AMF, d'abord le trait vertical, puis la branche
+  // horizontale qui rejoint la SCPI et la société de gestion.
+  const AMF_P1 = `M578,72 V${BOX_TOP_PX}`;
+  const AMF_P2 = `M578,112 H1020 V${BOX_TOP_PX}`;
+  const amfDotted = (d) =>
+    `<path d="${d}" fill="none" stroke="rgb(var(--chap-ink-rgb))" stroke-width="1" stroke-dasharray="2 5"${amfEntering ? ' mask="url(#scpi-amf-mask)"' : ""}/>`;
+  const amfMaskPath = (d, len, delay, dur) =>
+    `<path class="scpi-mecanisme__draw" d="${d}" fill="none" stroke="#fff" stroke-width="6" data-reveal data-reveal-dashoffset="0" style="stroke-dasharray:${len};stroke-dashoffset:${len};--d:${delay}ms;--dur:${dur}ms"/>`;
   const amfLines = showAmf
-    ? lineGroupHtml(
-        amfEntering,
-        `<path d="M578,72 V${BOX_TOP_PX}" fill="none" stroke="rgb(var(--chap-ink-rgb))" stroke-width="1" stroke-dasharray="2 5"/>
-         <path d="M578,112 H1020 V${BOX_TOP_PX}" fill="none" stroke="rgb(var(--chap-ink-rgb))" stroke-width="1" stroke-dasharray="2 5"/>`
-      )
+    ? `<g>${
+        amfEntering
+          ? `<mask id="scpi-amf-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1156" height="392">${amfMaskPath(AMF_P1, AMF_PATH1_LEN, T_AMF_P1, AMF_P1_MS)}${amfMaskPath(AMF_P2, AMF_PATH2_LEN, T_AMF_P2, AMF_P2_MS)}</mask>`
+          : ""
+      }${amfDotted(AMF_P1)}${amfDotted(AMF_P2)}</g>`
     : "";
 
   return `
@@ -599,10 +674,6 @@ export function render(slide, opts = {}) {
 
       <div class="scpi-mecanisme__stage">
         <svg class="scpi-mecanisme__lines" viewBox="0 0 1156 392" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <marker id="scpi-ar-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="rgb(var(--chap-ink-rgb))"/></marker>
-            <marker id="scpi-ar-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--or)"/></marker>
-          </defs>
           ${amfLines}
           ${investScpiArrow}
           ${distributionArrow}
@@ -614,7 +685,7 @@ export function render(slide, opts = {}) {
 
         ${investisseurSlot}
         ${scpiBox}
-        ${showCopro ? pieBadgeHtml(BADGE_LEFT_CQW, BADGE_TOP_CQW, BADGE_SIZE_CQW, coproEntering) : ""}
+        ${showCopro ? pieBadgeHtml(BADGE_LEFT_CQW, BADGE_TOP_CQW, BADGE_SIZE_CQW, coproEntering, T_BADGE) : ""}
         ${gestionBox}
 
         ${souscriptionHtml}
