@@ -32,17 +32,17 @@
       "titre": "Synthèse patrimoniale",
       "kpis": [
         {
-          "label": "Épargne de précaution souhaitée",
-          "valeur": "21 600 €",
+          "label": "Épargne de précaution",
+          "valeur": "14 700 €",
           "accent": "or"
         },
         {
-          "label": "Épargne de précaution réelle",
-          "valeur": "14 700 €",
+          "label": "Épargne disponible",
+          "valeur": "113 800 €",
           "accent": "bleu"
         },
         {
-          "label": "Effort d'épargne mensuel",
+          "label": "Capacité d'épargne mensuelle",
           "valeur": "1 450 €/mois",
           "accent": "or"
         }
@@ -318,17 +318,25 @@
       "periode2Fin": "4 juil. 2011",
       "contrats": [
         {
-          "nom": "Assurance vie résiliente",
-          "phase1": -10,
-          "phase2": 40
-        },
-        {
           "nom": "MSCI World (NR)",
+          "couleur": "bleu",
           "phase1": -40,
           "phase2": 80
+        },
+        {
+          "nom": "Assurance vie résiliente",
+          "couleur": "or",
+          "phase1": -10,
+          "phase2": 40
         }
       ],
       "states": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
         {},
         {},
         {},
@@ -355,17 +363,25 @@
       "periode2Fin": "26 août 2020",
       "contrats": [
         {
-          "nom": "Assurance vie résiliente",
-          "phase1": -13,
-          "phase2": 15
-        },
-        {
           "nom": "MSCI World (NR)",
+          "couleur": "bleu",
           "phase1": -32,
           "phase2": 41
+        },
+        {
+          "nom": "Assurance vie résiliente",
+          "couleur": "or",
+          "phase1": -13,
+          "phase2": 15
         }
       ],
       "states": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
         {},
         {},
         {},
@@ -1437,7 +1453,7 @@
             "Quid de la participation mensuelle ?"
           ],
           "bullets": [
-            "Une partie de votre effort d'épargne dope votre patrimoine grâce au levier du crédit",
+            "Une partie de votre effort d'épargne dope votre patrimoine grâce au levier du financement",
             "Vos revenus SCPI compensent l'effort d'épargne du financement, et améliorent votre profil bancaire"
           ]
         }
@@ -1503,7 +1519,7 @@
           "nom": "SCPI en financement",
           "montant": "135 €/mois",
           "bullets": [
-            "Une partie de votre effort d'épargne dope votre patrimoine grâce au levier du crédit",
+            "Une partie de votre effort d'épargne dope votre patrimoine grâce au levier du financement",
             "Vos revenus SCPI compensent l'effort d'épargne du financement, et améliorent votre profil bancaire"
           ]
         }

@@ -62,22 +62,25 @@ function parseKpiAmount(valeur) {
   return Number.isFinite(n) ? n : null;
 }
 
-// Différentiel affiché sous le KPI "réelle" d'une paire souhaitée/réelle
-// (l'un des deux schémas proposés par défaut à l'entretien client, voir
-// CLAUDE.md Q2) — détecté par libellé plutôt que par position, pour ne
-// rien afficher chez les clients dont les 3 KPI n'ont rien à voir avec
-// une épargne de précaution (ex. "Capacité d'endettement"). Silencieux
-// si l'un des deux libellés manque ou si un montant n'est pas parsable.
+// Différentiel affiché sous le KPI "Épargne disponible" quand il est
+// apparié à un KPI "Épargne de précaution" (cas de fractionnement de la
+// composition par défaut — voir CLAUDE.md, Bloc 2, Q2 : disponible +
+// mensuelle seules pertinentes, ni impôt ni financement). Détecté par
+// libellé exact plutôt que par position ou regex large, pour ne jamais
+// confondre avec le KPI "Épargne disponible hors épargne de précaution"
+// (déjà net de la précaution, affiché seul dans les autres compositions
+// — aucun différentiel à calculer dans ce cas). Silencieux si l'un des
+// deux libellés manque ou si un montant n'est pas parsable.
 function computeKpiDiffs(kpis) {
-  const souhaitee = kpis.find((k) => /souhait/i.test(k.label));
-  const souhaiteeAmount = souhaitee ? parseKpiAmount(souhaitee.valeur) : null;
+  const precaution = kpis.find((k) => k.label.trim() === "Épargne de précaution");
+  const precautionAmount = precaution ? parseKpiAmount(precaution.valeur) : null;
   const diffs = new Map();
-  if (souhaiteeAmount === null) return diffs;
+  if (precautionAmount === null) return diffs;
   kpis.forEach((kpi, i) => {
-    if (!/réelle/i.test(kpi.label)) return;
-    const reelAmount = parseKpiAmount(kpi.valeur);
-    if (reelAmount === null) return;
-    const delta = reelAmount - souhaiteeAmount;
+    if (kpi.label.trim() !== "Épargne disponible") return;
+    const dispoAmount = parseKpiAmount(kpi.valeur);
+    if (dispoAmount === null) return;
+    const delta = dispoAmount - precautionAmount;
     diffs.set(i, `${delta >= 0 ? "+" : "−"}${euro.format(Math.abs(delta))}`);
   });
   return diffs;

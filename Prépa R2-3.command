@@ -34,6 +34,14 @@ if ! command -v claude >/dev/null 2>&1; then
   exit 1
 fi
 
+# Garde-fou de confidentialité (dépôt public) : data/entrees/ contient les fichiers compagnons et PDF de clients réels,
+# il doit rester ignoré par git avant tout travail.
+if ! git check-ignore -q data/entrees/x; then
+  echo "data/entrees/ n'est pas ignoré par git : ajoute la ligne 'data/entrees/' au .gitignore avant de continuer."
+  read -r -p "Appuyez sur Entrée pour fermer..." _
+  exit 1
+fi
+
 source scripts/pick_client.sh
 CLIENT="$(pick_client "Nom du client")"
 if [ -z "$CLIENT" ]; then

@@ -21,80 +21,66 @@ Au lancement, `"Template slides.command"` copie `data/clients/<nom>.json` → `d
 
 **Modification ponctuelle après coup** (ex. changer un seul champ, corriger une coquille, passer du tutoiement au vouvoiement sur une slide) : pas besoin de repasser par R2 ni par l'entretien complet. Ouvrir Claude Code normalement (`claude`, sans script) dans le dossier du projet et demander directement la modification précise, en nommant le fichier client et le champ concerné — ex. « Dans data/clients/dupont-jean.json, passe cloture-reflexion et cloture-detail du tutoiement au vouvoiement ». R2/R3 servent à la création et à la finalisation post-RDV, pas aux retouches ponctuelles.
 
-### Le prompt déclencheur (branche R2)
+### Le prompt déclencheur
 
-Généré automatiquement par `Prépa R2-3.command` (nom du client déjà inséré), copié dans le presse-papiers — reproduit ici pour référence, pas besoin de le taper. **Le script doit contenir ce texte** (version du 17/12/2026, voie normale depuis le fichier compagnon) :
-
-```
-Nouveau client : <nom-client>. Le fichier compagnon
-data/entrees/strategie-<nom-client>.txt est la source du contenu (le PDF
-du même dossier n'est lu que pour lever un doute). Lis-le et applique la
-section "Procédure de création depuis le fichier compagnon" de CLAUDE.md :
-ne m'interviewe pas, ne me pose que les questions résiduelles qu'elle
-prévoit, une à la fois. Crée data/clients/<nom-client>.json (copie de
-data/clients/_demo.json, personnalisée avec le fichier compagnon) —
-uniquement ce fichier, ne touche à aucun autre fichier du projet.
-Applique les règles impératives de CLAUDE.md sans me les redemander.
-Si le fichier compagnon est introuvable, dis-le-moi et propose la voie de
-secours (procédure d'entretien) avant de poser la moindre question.
-Une fois le fichier écrit, lance ./"Template slides.command" <nom-client>
-pour ouvrir automatiquement la présentation.
-```
-
-Ancien prompt (voie de secours, client sans fichier compagnon) :
-
-```
-Nouveau client : <nom-client>. Interviewe-moi selon la section "Procédure
-d'entretien client" de CLAUDE.md, une question à la fois (attends ma
-réponse avant de poser la suivante, ne saute aucun bloc). Une fois
-toutes les réponses obtenues, crée data/clients/<nom-client>.json (copie
-de data/clients/_demo.json, personnalisée avec mes réponses) —
-uniquement ce fichier, ne touche à aucun autre fichier du projet.
-Applique les règles impératives de CLAUDE.md sans me les redemander.
-Une fois le fichier écrit, lance ./"Template slides.command" <nom-client>
-pour ouvrir automatiquement la présentation.
-```
+Il n'est écrit qu'à un endroit : `Prépa R2-3.command` (branche R2, voie normale depuis le fichier compagnon, et voie de secours sans fichier). Ne pas le recopier ici : pour le modifier, modifier le script.
 
 ### Procédure de création depuis le fichier compagnon (voie normale)
 
 `data/entrees/strategie-<nom-client>.txt` est produit par le projet Claude « CGP - Supports stratégies clients » à chaque génération du support (brouillon avant le R3, y compris avant le R2 ; final après). Il contient déjà les réponses à Q1–Q10, préparées et validées avec Victor lors de la préparation du support. **Il fait foi** : ne pas rejouer l'entretien, ne jamais reposer une question dont la réponse y figure. Les montants viennent du générateur du support et des simulateurs de Victor : repris tels quels, jamais recalculés ni arrondis autrement (Règle 4). Le PDF du dossier ne sert qu'à lever un doute ; ne pas l'utiliser pour extraire ce que le fichier compagnon contient. Un brouillon pré-R2 porte des montants provisoires.
 
-Format : texte brut, blocs séparés par une ligne vide, chaque bloc introduit par sa clé suivie de `:` (`CLIENT`, `TUTOIEMENT`, `KPIS_CONSTAT`, `SUPPORTS_EXISTANTS`, `OBJECTIFS`, `EFFORT_EPARGNE_MENSUEL_TOTAL`, `PRECONISATIONS`, `BUDGET_CLOTURE`, `A_TERME`). Application, bloc par bloc :
+Syntaxe et règles de dérivation du fichier : décrites **une seule fois**, dans le README du dépôt du générateur (`victorkieny/support-strategie`, section « Fichier compagnon »). Le fichier est écrit par le générateur, jamais à la main ; ce document ne dit que ce que Prez-R2 fait de chaque bloc.
+
+Avant tout le reste, lire l'en-tête :
+- `FORMAT: 2` attendu. Autre valeur ou absent : s'arrêter et le dire à Victor (fichier produit par une autre version du générateur), sans deviner.
+- `PASSE: brouillon` : les montants sont provisoires ; le dire à Victor avant d'écrire le JSON. `PASSE: final` : montants de la version finale. `VERSION` : date du support, à citer pour distinguer deux fichiers du même client.
+
+Application, bloc par bloc :
 
 | Bloc du fichier compagnon | Équivaut à | Application |
 |---|---|---|
-| `CLIENT: <slug>` | Q1 | `<nom-client>` = ce slug (nom-prénom, minuscules, sans accents ni espaces), nom du fichier JSON. Le slug a perdu les accents : confirmer avec Victor la forme affichée sur les slides (`deck.meta.client`). |
+| `CLIENT: <slug>`, `NOM_AFFICHE` | Q1 | `<nom-client>` = le slug (nom-prénom, minuscules, sans accents ni espaces), nom du fichier JSON. `deck.meta.client` = `NOM_AFFICHE` tel quel, accents compris : aucune question sur la forme du nom. |
 | `TUTOIEMENT: oui\|non` | Q7 | `oui` → tutoiement partout (bullets de la table, budget, "à terme") ; `non` → vouvoiement ; absent → demander. |
-| `KPIS_CONSTAT` (3 lignes « label \| valeur ») | Q2 | Les 3 lignes deviennent `kpis[]` telles quelles : précaution, épargne à investir, capacité d'épargne mensuelle. Le suffixe `/mois` du fichier est conservé (Règle : tout montant mensuel porte `/mois`). Pas de `note` (Règle 3). |
+| `KPIS_CONSTAT` (lignes « label \| valeur » : épargne de précaution, épargne disponible, épargne à investir, capacité d'épargne mensuelle — plus impôt sur le revenu et/ou capacité de financement si le fichier les fournit) | Q2 | Même ensemble de concepts et même logique de composition (3 ou 4 KPI) que Q2 — table de référence correspondante, Bloc 2. Les lignes se reprennent directement : `épargne à investir` = « Épargne disponible hors épargne de précaution » dans les compositions à 3 (avec impôt ou financement) ou 4 KPI ; `capacité d'épargne mensuelle` = le plafond déclaré par le client à l'audit, pas le montant retenu (qui reste dans `EFFORT_EPARGNE_MENSUEL_TOTAL` et les montants par enveloppe de `PRECONISATIONS`). Composition « disponible + mensuelle seules » (ni impôt ni financement pertinents) : les lignes `épargne de précaution` et `épargne disponible` du fichier sont reprises telles quelles (`épargne disponible` = précaution + épargne à investir, déjà additionnée par le générateur depuis FORMAT 2 : ne rien additionner dans Prez-R2). Impôt sur le revenu ou capacité de financement pertinents pour le client mais absents du fichier : question résiduelle autorisée (voir plus bas). Le suffixe `/mois` est conservé sur la mensuelle. Pas de `note` (Règle 3). |
 | `SUPPORTS_EXISTANTS` (« support \| montant ») | Q3 | `supports[]`. L'ordre du fichier (liquidité décroissante) est conservé ; disponibilité via la table de référence (Règle 1). Support absent de la table : demander sa disponibilité réelle et l'ajouter à la table. Ordre en contradiction avec la Règle 1 : le signaler à Victor, ne pas réordonner en silence. Règle 4bis inchangée. |
 | `OBJECTIFS` | Q4 | Repris mot pour mot, dans l'ordre : validés un à un par Victor, jamais reformulés, jamais ramenés à la liste fermée de l'ancien Q4. Si le gabarit ne peut pas les afficher (longueur), le dire à Victor sans les raccourcir. |
 | `EFFORT_EPARGNE_MENSUEL_TOTAL` | Q5 | Seule valeur qui détermine le jeu de valeurs de `av-impact-40` (≥ 1 000 €/mois ou < 1 000 €/mois, voir Bloc 3). Versement mensuel total, financement compris ; ce n'est pas l'effort réel de la page 4 du PDF. |
 | `PRECONISATIONS` | Q8 | Voir ci-dessous. |
-| `BUDGET_CLOTURE` | Q9, Q5bis | La ligne « Capacité d'épargne mensuelle : … ; Capacité d'investissement initial : … » devient la 1re entrée de `budget[]`, telle quelle (une seule ligne). Une ligne `Fiscalité : …`, si présente, devient la 2e entrée ; absente : aucune question. `montantInitial` de `av-resilience` et `av-resilience-covid` se déduit de la capacité d'investissement initial (règle d'arrondi du Bloc 3, Q5bis). |
-| `A_TERME` | Q10 | 2 à 3 items → `aTerme.bullets` avec `"ligne": true` (registre par défaut de Q10). Ce sont les futures préconisations, absentes du PDF. |
+| `BUDGET_CLOTURE` | Q9, Q5bis | La ligne « Capacité d'épargne mensuelle : … ; Capacité d'investissement initial : … » devient la 1re entrée de `budget[]`, telle quelle (une seule ligne) — ces deux montants sont désormais le plafond déclaré par le client à l'audit, pas le montant retenu (qui reste dans `PRECONISATIONS`) : affichés comme cadre de discussion, avant le détail chiffré des préconisations qui suit. Une ligne `Fiscalité : …`, si présente, devient la 2e entrée ; absente : aucune question. `montantInitial` de `av-resilience` et `av-resilience-covid` ne se déduit plus de cette ligne : voir la règle Q5bis (Bloc 3), qui prend désormais `épargne à investir` (KPIS_CONSTAT) comme source en voie normale. |
+| `A_TERME` | Q10 | 1 à 3 items → `aTerme.bullets` avec `"ligne": true` (registre par défaut de Q10, y compris à 1 seul item : une liste à une puce, jamais `aTerme.texte`). Ce sont les futures préconisations, absentes du PDF. |
 
 **`PRECONISATIONS`** : ordre fixe PER, Assurance-vie, SCPI en direct, SCPI en financement (c'est l'ordre d'affichage) ; `non` → bloc sauté.
-- `bullets: défaut` → bloc par défaut de la table de référence, dans le registre de `TUTOIEMENT`, avec les questions par défaut. Plus de question « garder le défaut ou modifier » : le défaut s'applique, sauf texte exact fourni dans le fichier.
-- **SCPI en direct** : la ligne `3e bullet (variante A|B)` désigne la variante de la table (version dans le bon registre). Le choix est déjà fait en amont (B si les loyers sont réinvestis, A sinon) : ne pas redemander laquelle.
-- **Assurance-vie à plusieurs contrats** (sous-blocs `- <nom du contrat> : <rôle>`) : une entrée de `preconisations[]` par contrat, `nom` = « Assurance-vie <nom du contrat> » (court, Règle 2), un seul bullet = la phrase de rôle du fichier, questions par défaut de l'assurance-vie. **Rendu non encore vu : à valider avec Victor au premier client concerné**, puis à consigner ici.
-- **PER** : pas de bloc par défaut dans la table, donc `bullets: défaut` ne se résout pas : demander à Victor les bullets et les questions (comportement historique) jusqu'à ce qu'un défaut PER soit ajouté à la table.
-- **`Déjà en place avant ce RDV`** : `néant` → rien. Sinon, pour chaque préconisation listée : `statut` « Déjà en place » avec le montant réel du fichier, placée en tête de `preconisations[]` (cas particulier de Q8, `client-D.json`).
+- `bullets: défaut` → bloc par défaut de la table de référence, dans le registre de `TUTOIEMENT`, avec les questions par défaut. Plus de question « garder le défaut ou modifier » : le défaut s'applique. Le fichier ne contient jamais de texte de bullet pour ces blocs : la table de référence ci-dessous est la seule source des textes.
+- **SCPI en direct** : la ligne `3e bullet (variante A|B)` désigne la variante de la table (version dans le bon registre) ; elle ne porte aucun texte. Le choix est déjà fait en amont (B si les loyers sont réinvestis, A sinon, règle du générateur) : ne pas redemander laquelle.
+- **Assurance-vie à plusieurs contrats** (sous-blocs `- <nom du contrat> : <rôle>`) : une entrée de `preconisations[]` par contrat, `nom` = « Assurance-vie <nom du contrat> » (court, Règle 2), un seul bullet = la phrase de rôle du fichier, questions par défaut de l'assurance-vie. Rendu validé par Victor le 18/12/2026 (nom + un seul bullet de rôle).
+- **PER** : bloc par défaut de la table de référence (bullets et questions), sans question. Le fichier donne sous la ligne PER `TMI: <n> %` et `annee_versements_complementaires: <année>` : ils remplacent `<TMI>` et `<année>` dans les bullets. Une des deux absente : la demander à Victor (valeur absente).
+- **`Déjà en place avant ce RDV`** : `néant` → rien. Sinon, une ligne `  - <enveloppe> : <montants>` par préconisation déjà en place (ex. `  - SCPI en direct : 12 000 € de versement initial ; 100 €/mois`) : `statut` « Déjà en place », `detail` = le texte après « : » tel quel, préconisation placée en tête de `preconisations[]` (cas particulier de Q8, `client-D.json`). Une ligne `  - versements mensuels : <montant> ; <date>` n'est pas une préconisation : ne pas l'afficher, la signaler à Victor.
 
-**Questions résiduelles autorisées** (une à la fois) : valeur absente, illisible ou incohérente dans le fichier ; support absent de la table ; bullets du PER ; forme affichée du nom du client ; contrat d'assurance-vie multiple (rendu). Rien d'autre. Les slides pédagogiques, `av-impact-40`, `scpi-financement` et `av-transmission` restent des copies de `_demo.json` (voir plus bas), comme dans la voie de secours.
+**Questions résiduelles autorisées** (une à la fois) : valeur absente, illisible ou incohérente dans le fichier ; support absent de la table ; TMI ou année du PER absentes du fichier ; contrat d'assurance-vie multiple (rendu) ; impôt sur le revenu et/ou capacité de financement pertinents pour le client mais absents du fichier (Q2, composition des KPI de constat) ; `FORMAT` inconnu (s'arrêter et le dire). Rien d'autre. Les slides pédagogiques, `av-impact-40`, `scpi-financement` et `av-transmission` restent des copies de `_demo.json` (voir plus bas), comme dans la voie de secours.
 
-**Fichier compagnon mis à jour après la création** (ex. brouillon puis final) : ne jamais écraser `data/clients/<nom-client>.json`. Comparer le nouveau fichier compagnon au JSON existant, présenter les seules différences à Victor, puis les appliquer comme une modification ponctuelle après validation.
+**Fichier compagnon mis à jour après la création** (ex. brouillon puis final : `PASSE` et `VERSION` le disent) : ne jamais écraser `data/clients/<nom-client>.json`. Comparer le nouveau fichier compagnon au JSON existant, présenter les seules différences à Victor, puis les appliquer comme une modification ponctuelle après validation.
 
 ### Procédure d'entretien client (voie de secours, sans fichier compagnon)
 
 **Voie de secours uniquement** : à utiliser quand aucun fichier compagnon n'existe pour le client. Avec un fichier compagnon, ne pas interviewer : Q1–Q10 y sont déjà répondues (voir "Procédure de création depuis le fichier compagnon"). Les blocs 3 à 6 et les tables de référence ci-dessous restent la référence des règles et des valeurs dans les deux voies.
 
-Section de référence pour l'interview — Claude Code pose ces questions dans l'ordre, une à la fois. Tous les chapitres (Assurance vie, SCPI, PER) sont **toujours** présents dans le fichier créé — le masquage éventuel d'un chapitre pour un RDV donné se fait en live, à la présentation, via les boutons "Masquer" du poste présentateur (pas au moment de la création du fichier). Les slides purement pédagogiques (pourquoi l'AV, épargne dormante, univers d'investissement, fiscalité des rachats, mécanisme SCPI, atouts SCPI, cadence SCPI, pourquoi le PER, plafond PER, ainsi que les slides "titre" de chapitre) restent identiques à `_demo.json` — copies telles quelles, aucune question à leur sujet. Les deux slides "résilience face à une crise" (`av-resilience`, juste après "Composer avec plusieurs classes d'actifs" — même titre "La diversification, moteur de performance", prolonge la même idée — et `av-resilience-covid`) sont pédagogiques dans leur contenu (dates, pourcentages, noms des contrats — copiés tels quels, aucune question) mais leur champ `montantInitial` (base du graphique, 1000 € par défaut) est dérivé automatiquement de la capacité d'investissement initial du client — voir la règle automatique dans le Bloc 3.
+Section de référence pour l'interview — Claude Code pose ces questions dans l'ordre, une à la fois. Tous les chapitres (Assurance vie, SCPI, PER) sont **toujours** présents dans le fichier créé — le masquage éventuel d'un chapitre pour un RDV donné se fait en live, à la présentation, via les boutons "Masquer" du poste présentateur (pas au moment de la création du fichier). Les slides purement pédagogiques (pourquoi l'AV, épargne dormante, univers d'investissement, fiscalité des rachats, mécanisme SCPI, atouts SCPI, cadence SCPI, pourquoi le PER, plafond PER, ainsi que les slides "titre" de chapitre) restent identiques à `_demo.json` — copies telles quelles, aucune question à leur sujet. Les deux slides "résilience face à une crise" (`av-resilience`, juste après "Composer avec plusieurs classes d'actifs" — même titre "La diversification, moteur de performance", prolonge la même idée — et `av-resilience-covid`) sont pédagogiques dans leur contenu (dates, pourcentages, noms des contrats — copiés tels quels, aucune question) mais leur champ `montantInitial` (base du graphique, 1000 € par défaut) est dérivé automatiquement d'un montant retenu (la source exacte dépend de la voie, pas la même dans les deux) — voir la règle automatique dans le Bloc 3.
 
 **Bloc 1 — Identité**
 - Q1. Nom du client (sert à nommer le fichier — ex. `dupont-jean`, sans accents/espaces).
 
 **Bloc 2 — Synthèse patrimoniale (slide 2, `constat`)**
-- Q2. Quels sont les 3 blocs à faire apparaître en haut de la slide de synthèse patrimoniale, et leurs valeurs ? (ex. effort d'épargne mensuelle : 1 000 €/mois / capacité d'endettement : 20 % / durée avant la retraite : 6 ans — ou bien épargne de précaution souhaitée / réelle, etc. Libre selon ce qui est pertinent pour ce client.) Tout montant mensuel (`kpis[].valeur`) porte systématiquement le suffixe `/mois` (ex. "500 €/mois", jamais juste "500 €") — un montant ponctuel (épargne de précaution, etc.) n'en prend pas.
+- Q2. Slide de synthèse patrimoniale, KPI du haut — demander, parmi les 5 concepts fixes de la table de référence ci-dessous, lesquels sont pertinents pour ce client et leurs montants (jamais d'autre concept, jamais une formulation libre comme avant). La table dit comment composer `kpis[]` (toujours 3 ou 4 blocs) à partir de ce qui est pertinent. Tout montant mensuel (`kpis[].valeur`) porte systématiquement le suffixe `/mois` (ex. "500 €/mois", jamais juste "500 €"). Pas de `note` (Règle 3).
+
+**Table de référence — composition des KPI de synthèse patrimoniale (pour Q2)**
+
+5 concepts fixes, jamais d'autre formulation libre : épargne de précaution, épargne disponible, capacité d'épargne mensuelle, impôt sur le revenu `<année>`, capacité de financement. Un concept non pertinent pour le client n'apparaît simplement pas. La capacité d'épargne mensuelle concerne la quasi-totalité des clients ; l'épargne disponible, beaucoup ; l'impôt et la capacité de financement, certains seulement.
+
+- **Disponible + mensuelle + impôt + financement** (les 4 pertinents) → 4 KPI, dans cet ordre : `"Épargne disponible hors épargne de précaution"`, `"Capacité d'épargne mensuelle"`, `"Impôt sur le revenu <année>"`, `"Capacité de financement"`. La précaution n'est jamais affichée pour elle-même ici : elle est déjà déduite du montant disponible.
+- **Disponible + mensuelle + un seul de {impôt, financement}** → les 3 mêmes KPI (sans celui des deux qui ne s'applique pas à ce client), même libellé `"Épargne disponible hors épargne de précaution"`.
+- **Seuls disponible + mensuelle pertinents** (ni impôt ni financement) → 3 KPI quand même, mais recomposés pour garder du contraste, dans cet ordre : 1) `"Épargne de précaution"` (montant actuellement détenu) ; 2) `"Épargne disponible"` (montant total actuellement disponible — **cette fois sans déduire la précaution**, contrairement aux deux cas ci-dessus : l'écart avec le KPI précédent s'affiche alors automatiquement en dessous, voir `constat.js::computeKpiDiffs`, pour mettre en évidence ce qui est réellement disponible pour investir) ; 3) `"Capacité d'épargne mensuelle"`.
+- Toute autre combinaison (ex. seule la mensuelle est pertinente, ou disponible + impôt sans mensuelle) : cas non couvert pour l'instant — le signaler à Victor plutôt que d'improviser une composition. Table vivante, à compléter au fil de l'eau dès que Victor valide une règle pour un nouveau cas.
+
 - Q3. Lignes d'épargne existantes — répéter pour chacune : nom du support, montant. (La disponibilité réelle n'est pas à préciser à chaque fois : elle est déterminée automatiquement via la table de référence ci-dessous. Si un support ne figure pas dans la table, je te demande sa disponibilité réelle et l'ajoute à la table pour les prochains clients.)
 - Q4. Objectifs retenus (parmi : diversifier le patrimoine / optimiser la rentabilité / compléter les revenus / préparer la retraite / autre à préciser).
 
@@ -123,7 +109,7 @@ Table vivante : tout nouveau support rencontré et clarifié avec Victor doit ê
   - Effort d'épargne mensuel **≥ 1 000 €/mois** → 500 €/mois, 5 % de rendement annuel, 40 ans — Versé : 240 000 € · Capital AV : 724 799 € · Capital bancaire net fiscalité : 507 302 € · Écart : 217 497 €.
   - Effort d'épargne mensuel **< 1 000 €/mois** → 100 €/mois, 5 % de rendement annuel, 40 ans — Versé : 48 000 € · Capital AV : 148 200 € · Capital bancaire net fiscalité : 103 200 € · Écart : 45 000 € (valeurs du gabarit `_demo.json`).
   Ces deux jeux de valeurs sont fixes, sortis du simulateur habituel (Règle 4, jamais recalculées par Claude Code) — seul Victor peut les faire évoluer en modifiant directement cette section.
-- Q5bis — pas de question posée : `montantInitial` sur `av-resilience` ET `av-resilience-covid` (même valeur sur les deux) se déduit automatiquement de la capacité d'investissement initial du client (Q9, Bloc 6 — l'ordre des questions n'a pas d'importance, le fichier n'est écrit qu'une fois toutes les réponses recueillies) : montant minimum 1 000 € ; au-delà, arrondi au multiple de 5 000 € inférieur (ex. 6 000 € → 5 000 € ; 20 000 € → 20 000 € ; 22 000 € → 20 000 € ; 26 000 € → 25 000 €). Pas une simulation financière (Règle 4) : simple base d'affichage pour le graphique, les pourcentages de crise restant ceux du gabarit.
+- Q5bis — pas de question posée : `montantInitial` sur `av-resilience` ET `av-resilience-covid` (même valeur sur les deux) se déduit automatiquement d'un montant retenu, jamais du plafond déclaré. Voie de secours (entretien, pas de distinction plafond/retenu) : capacité d'investissement initial donnée à Q9 (Bloc 6 — l'ordre des questions n'a pas d'importance, le fichier n'est écrit qu'une fois toutes les réponses recueillies). Voie normale (fichier compagnon) : `épargne à investir` de `KPIS_CONSTAT`, pas la capacité d'investissement initial de `BUDGET_CLOTURE` (devenue un plafond déclaré depuis la mise à jour du générateur du 2026-12-20, non représentatif de ce qui sera réellement investi). Dans les deux cas : montant minimum 1 000 € ; au-delà, arrondi au multiple de 5 000 € inférieur (ex. 6 000 € → 5 000 € ; 20 000 € → 20 000 € ; 22 000 € → 20 000 € ; 26 000 € → 25 000 €). Pas une simulation financière (Règle 4) : simple base d'affichage pour le graphique, les pourcentages de crise restant ceux du gabarit.
 
 La slide de transmission (`av-transmission`) n'est jamais modifiée — reprise telle quelle depuis `_demo.json`, aucune question.
 
@@ -144,12 +130,12 @@ Aucune question pour l'instant — les questions propres au PER (dont `per-trans
   1. « Est-ce qu'il y a le bloc <nom> ? » — si non, bloc suivant, rien à écrire.
   2. Si oui : « On garde le défaut ou il y a des modifications ? » — rappeler le bloc par défaut (nom, bullets, questions, voir table ci-dessous) à ce moment-là. Si modifications, les recueillir immédiatement (nom court reste, Règle 2 ; bullets remplacées/ajoutées ; questions adaptées).
   - Cas particulier SCPI en direct : le 3e bullet n'a pas un seul défaut — c'est toujours l'une des deux variantes de la table (jamais les deux, jamais une autre formulation par défaut). Avec fichier compagnon : la variante est donnée par le fichier (choix fait en amont : B si les loyers sont réinvestis, A sinon), ne pas la redemander. Voie de secours : demander laquelle des deux s'applique à ce client, systématiquement (pas de règle automatique pour choisir).
-  - Cas particulier PER : pas encore de bloc par défaut (bullets/questions à fournir par Victor) — traiter comme avant (« bloc inclus ou non », contenu à rédiger au cas par cas) jusqu'à ce qu'un défaut soit ajouté à la table.
+  - PER : bloc par défaut de la table de référence (TMI et année demandées à Victor en voie de secours, puisqu'il n'y a pas de fichier compagnon).
   - Pas de montants à ce stade : ils sont ajustés dans un second temps, après le RDV (branche R3).
   - Cas particulier — préconisation déjà mise en place avant ce RDV (pas une question ouverte, un fait acquis) : prend `"statut": { "label": "Déjà en place", "detail": "<montant>" }` à la place de `questions`/`montant` — rendu sur une seule ligne ("✓ Déjà en place, <montant>"), en or, comme le nom de la préconisation (lui aussi passe en or) : le doré signale d'un coup d'œil ce qui a déjà été fait. Voir `client-D.json`. **Toujours placée en premier** dans `preconisations[]` (avant les blocs à questions ouvertes), sur `cloture-reflexion` comme sur `cloture-detail` — peu importe l'ordre PER/AV/SCPI direct/SCPI financement sinon appliqué.
 - Q9. Sous-titres de budget (`cloture-reflexion` / `cloture-detail`) : faut-il afficher la capacité d'épargne mensuelle et/ou la capacité d'investissement initial ? Si oui, les montants et la formulation exacte.
   - **Règle de mise en forme (systématique)** : capacité d'épargne mensuelle ET capacité d'investissement initial vont toujours sur **la même ligne** de `budget[]`, séparées par « ; » (ex. `"Capacité d'épargne mensuelle : 300 €/mois ; Capacité d'investissement initial : 15 000 €."`). Si le client a une information de fiscalité à afficher (ex. « Impôt sur les revenus de 2026 : +7500 € »), demander s'il y en a une, et la mettre **en dessous**, comme 2e entrée de `budget[]`. Identique sur `cloture-reflexion` et `cloture-detail`. Voir `client-A.json`.
-- Q10. Message de synthèse "à terme" — une ou plusieurs pistes courtes (2-3 items, pas de phrase à rallonge). Registre par défaut (voir `_demo.json`/`client-C.json`) : `aTerme.bullets` avec `"ligne": true`, qui pose le label "À TERME" à côté de la liste plutôt qu'au-dessus (voir `.cloture__aterme--ligne` dans `css/chapitre.css`) — gagne de la hauteur quand le cadre est déjà chargé par les préconisations au-dessus. N'utiliser `aTerme.texte` (phrase unique, centrée) que si le message tient vraiment en une seule phrase courte et qu'aucune liste n'a de sens ; et repasser en liste empilée sans `ligne` (comme `client-E.json`) seulement si des pistes ont besoin de sous-puces ou sont trop longues pour tenir à côté du label.
+- Q10. Message de synthèse "à terme" — une ou plusieurs pistes courtes (1 à 3 items, pas de phrase à rallonge — à 1 seul item, une liste à une puce avec `ligne: true`, jamais `aTerme.texte`). Registre par défaut (voir `_demo.json`/`client-C.json`) : `aTerme.bullets` avec `"ligne": true`, qui pose le label "À TERME" à côté de la liste plutôt qu'au-dessus (voir `.cloture__aterme--ligne` dans `css/chapitre.css`) — gagne de la hauteur quand le cadre est déjà chargé par les préconisations au-dessus. N'utiliser `aTerme.texte` (phrase unique, centrée) que si le message tient vraiment en une seule phrase courte et qu'aucune liste n'a de sens ; et repasser en liste empilée sans `ligne` (comme `client-E.json`) seulement si des pistes ont besoin de sous-puces ou sont trop longues pour tenir à côté du label.
 
 **Table de référence — blocs par défaut des préconisations (pour Q8, et bullets en tutoiement pour Q7)**
 
@@ -157,6 +143,8 @@ Blocs repris par défaut depuis `_demo.json` (vouvoiement) ; si Q7 = tutoiement,
 
 | Préconisation | Bullet (vouvoiement, défaut) | Bullet (tutoiement) |
 |---|---|---|
+| PER | Impacter votre fiscalité : TMI <TMI> % = <TMI> % de rentabilité fiscale instantanée | Impacter ta fiscalité : TMI <TMI> % = <TMI> % de rentabilité fiscale instantanée |
+| PER | Abonder ce PER en versements programmés + option versements complémentaires fin <année> | Abonder ce PER en versements programmés + option versements complémentaires fin <année> |
 | Assurance-vie | Rentabiliser votre épargne, tout en la gardant disponible | Rentabiliser ton épargne, tout en la gardant disponible |
 | Assurance-vie | Vous placer à l'abri de la fiscalité, et hors masse successorale | Te placer à l'abri de la fiscalité, et hors masse successorale |
 | Assurance-vie | Diversifier les moteurs de performance de votre patrimoine | Diversifier les moteurs de performance de ton patrimoine |
@@ -164,14 +152,14 @@ Blocs repris par défaut depuis `_demo.json` (vouvoiement) ; si Q7 = tutoiement,
 | SCPI en direct | Allocation de SCPI diversifiée géographiquement et sectoriellement pour constituer votre patrimoine immobilier | Allocation de SCPI diversifiée géographiquement et sectoriellement pour constituer ton patrimoine immobilier |
 | SCPI en direct — variante A | Vos revenus SCPI complètent l'effort d'épargne, en tenant compte de votre fiscalité | Tes revenus SCPI complètent l'effort d'épargne, en tenant compte de ta fiscalité |
 | SCPI en direct — variante B | Rentabiliser votre effort d'épargne, en tenant compte de votre fiscalité | Rentabiliser ton effort d'épargne, en tenant compte de ta fiscalité |
-| SCPI en financement | Une partie de votre effort d'épargne dope votre patrimoine grâce au levier du crédit | Une partie de ton effort d'épargne dope ton patrimoine grâce au levier du crédit |
+| SCPI en financement | Une partie de votre effort d'épargne dope votre patrimoine grâce au levier du financement | Une partie de ton effort d'épargne dope ton patrimoine grâce au levier du financement |
 | SCPI en financement | Vos revenus SCPI compensent l'effort d'épargne du financement, et améliorent votre profil bancaire | Tes revenus SCPI compensent l'effort d'épargne du financement, et améliorent ton profil bancaire |
 
 Assurance-vie : 3 bullets par défaut (les 2 premières + celle sur la diversification). SCPI en direct : 3 bullets — les 2 premières (revenus passifs, puis allocation diversifiée géographiquement et sectoriellement) sont fixes, la 3e est **soit** la variante A **soit** la variante B — jamais les deux, jamais une quatrième formulation par défaut — donnée par le fichier compagnon (voie normale) ou demandée au cas par cas (Q8, voie de secours). SCPI en financement : 2 bullets fixes, pas de variante.
 
-Questions par défaut (`cloture-reflexion`, `preconisations[].questions`) : Assurance-vie et SCPI en direct → "Quid du versement programmé ?" / "Quid du versement initial ?" ; SCPI en financement → "Quid de la participation mensuelle ?".
+Questions par défaut (`cloture-reflexion`, `preconisations[].questions`) : Assurance-vie, SCPI en direct et PER → "Quid du versement programmé ?" / "Quid du versement initial ?" ; SCPI en financement → "Quid de la participation mensuelle ?".
 
-Table vivante : toute nouvelle préconisation ou variante (ex. bloc PER une fois ses questions fournies par Victor) doit être ajoutée ici au fur et à mesure.
+Table vivante : toute nouvelle préconisation ou variante doit être ajoutée ici au fur et à mesure.
 
 Règles impératives appliquées automatiquement (détail plus bas) : ordre des lignes d'épargne par disponibilité réelle (Règle 1), noms de préconisation courts (Règle 2), pas de sous-texte sous les KPI (Règle 3), pas de calcul financier improvisé (Règle 4).
 

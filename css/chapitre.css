@@ -5346,15 +5346,23 @@
   padding: 1.875cqw 1.09375cqw 1.5625cqw;
   border: 0.078125cqw solid rgba(var(--chap-ink-rgb), 0.22);
   border-radius: 0.78125cqw;
-  transition: border-color var(--chap-duration-fade) linear, background var(--chap-duration-fade) linear;
+  position: relative;
+  transition: border-color var(--chap-duration-fade) linear, background var(--chap-duration-fade) linear,
+    transform var(--chap-duration-move) var(--chap-ease-move), box-shadow var(--chap-duration-move) var(--chap-ease-move);
 }
 
 /* Pas de --or-rgb dans theme.css, d'où color-mix plutôt que rgba() pour
    le fond transparent (même technique que per-simulation__rendement-box
-   plus haut). */
+   plus haut). Légère mise à l'échelle (effet "app sélectionnée" iOS)
+   plutôt qu'un simple contour : la case active se détache visuellement
+   des 6 autres. z-index + ombre pour qu'elle recouvre proprement ses
+   voisines plutôt que de sembler clipée par la grille. */
 .classes-actifs__card--active {
   border-color: var(--or);
   background: color-mix(in srgb, var(--or) 8%, transparent);
+  transform: scale(1.07);
+  box-shadow: 0 0.15625cqw 0.625cqw rgba(var(--encre-rgb), 0.14);
+  z-index: 1;
 }
 
 .classes-actifs__icon {
@@ -5468,6 +5476,14 @@
   text-align: left;
   font-weight: 450;
   font-size: 1.425cqw;
+}
+
+/* Toujours rendue avec son texte final (voir resilience.js:rowHtml) :
+   même principe que resilience__badge--invisible plus bas — la cellule
+   garde sa hauteur réelle dès l'état 1, le nom se contente de devenir
+   opaque à son état (NAME_STATE). */
+.resilience__cell--nom-invisible {
+  opacity: 0;
 }
 
 .resilience__row--or .resilience__cell--nom {

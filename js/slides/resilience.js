@@ -13,52 +13,70 @@ import { renderChapRail, renderRailEtapes } from "./_chapitre.js";
 // que deux performances successives se COMPOSENT sur un capital qui a
 // changé entre-temps, elles ne s'additionnent pas. Exemple réel, la
 // crise des subprimes : deux allocations qui encaissent différemment la
-// même crise (slide.contrats[0] = l'assurance vie résiliente, amortit
-// la baisse ; slide.contrats[1] = indice de référence, l'encaisse
-// pleinement) — l'ordre du tableau fixe aussi la couleur (or / bleu,
-// cohérente entre le tableau du haut et le graphique).
+// même crise — slide.contrats[0] = indice de référence (MSCI World,
+// l'encaisse pleinement), slide.contrats[1] = l'assurance vie résiliente
+// (amortit la baisse). La couleur (or/bleu) est portée par chaque contrat
+// (contrat.couleur), pas par sa position : l'ordre du tableau peut
+// changer (ex. mettre le MSCI en premier) sans swapper les couleurs.
 //
-// 6 états, cumulatifs :
-//   1. le tableau (noms des deux contrats) et le fond du graphique
-//      (repères d'échelle horizontaux + axe des abscisses) sont déjà en
-//      place — rien à ajouter en layout aux états suivants, juste du
-//      contenu qui apparaît dedans (cellules de pourcentage réservées
-//      mais invisibles, voir rowHtml ; aucune courbe tracée). Le
-//      présentateur demande à l'oral "laquelle préférez-vous ?"
-//      (volontairement absent de la slide, pour que la question reste
-//      ouverte et non biaisée par l'écrit).
-//   2. la phase 1 se chiffre en % dans le tableau (-10 %, -40 %) — reste
-//      en %, lui : ce sont ces pourcentages bruts qui déclenchent
-//      l'addition naïve ("-40 puis +80, ça fait +40") que le graphique
-//      vient ensuite contredire en euros. Toujours pas de courbe : le
-//      tableau se lit en entier avant que le graphique ne bouge.
-//   3. la phase 2 se chiffre en % (+40 %, +80 %) — le tableau est
-//      maintenant complet. Toujours pas de courbe.
-//   4. les deux courbes se tracent jusqu'au creux (phase 1), animées de
-//      gauche à droite (stroke-dashoffset, même technique que
-//      transmission__tree-branch) comme si elles se dessinaient devant
-//      le client — l'écart entre les deux devient visible et chiffré en
-//      euros à chaque point (pas en % : les pourcentages ne parlent pas
-//      autant aux clients qu'un montant).
-//   5. l'écart au creux se chiffre (resilience__bracket, ex. "300 €") —
+// 12 états, cumulatifs — d'abord le tableau se remplit ENTIÈREMENT
+// (les deux noms, puis les quatre pourcentages), pour que l'addition
+// naïve ("-40 puis +80, ça fait +40, c'est mieux que -10 puis +40 qui ne
+// fait que +30") se lise en entier avant que le graphique ne la
+// contredise ; les courbes n'apparaissent qu'ensuite, une fois tous les
+// chiffres déjà dans le tableau :
+//   1. le fond du graphique (repères d'échelle horizontaux + axe des
+//      abscisses) et les deux lignes du tableau sont déjà en place, mais
+//      entièrement vides (aucun nom, aucun pourcentage — juste la
+//      structure, bordures comprises) ; aucune courbe tracée.
+//   2. le nom du premier contrat (MSCI World) apparaît seul.
+//   3. le nom du second contrat (assurance vie résiliente) apparaît
+//      seul — les deux noms sont maintenant en place, aucun pourcentage
+//      encore. Le présentateur demande à l'oral "laquelle préférez-vous
+//      ?" (volontairement absent de la slide, pour que la question
+//      reste ouverte et non biaisée par l'écrit).
+//   4. le pourcentage de phase 1 du premier contrat (-40 %) seul (pas de
+//      courbe).
+//   5. le pourcentage de phase 1 du second contrat (-10 %) seul.
+//   6. le pourcentage de phase 2 du premier contrat (+80 %) seul.
+//   7. le pourcentage de phase 2 du second contrat (+40 %) seul — le
+//      tableau est maintenant complet, toujours aucune courbe.
+//   8. le premier segment de la courbe du premier contrat (départ →
+//      creux, tracé de gauche à droite) apparaît, avec le montant au
+//      creux (ex. "600 €").
+//   9. le premier segment de la courbe du second contrat apparaît, avec
+//      son montant au creux (ex. "900 €").
+//   10. l'écart au creux se chiffre (resilience__bracket, ex. "300 €") —
 //      isolé dans son propre état pour laisser un temps de pause pile
 //      sur "voilà ce qu'il va falloir rattraper", avant de montrer
-//      comment chaque courbe s'y prend (état 6). N'existe QU'à cet état
-//      précis (stateIndex === 4, pas s(5)) : il disparaît dès l'état 6.
-//   6. tout le reste, d'un coup : les deux courbes se prolongent jusqu'au
-//      point final (phase 2, même animation de tracé qu'à l'état 4), le
-//      montant final (ex. 1 260 €/1 080 €) apparaît à côté de chaque point
-//      final, centré verticalement dessus (pas au-dessus, pour ne pas
-//      être confondu avec dipLabel), et le bracket du creux disparaît
-//      (voir état 5) — la conclusion visuelle de la slide, en un seul
-//      geste plutôt qu'étalée sur plusieurs clics.
+//      comment chaque courbe s'y prend. N'existe QU'à cet état précis
+//      (stateIndex === 9, pas s(10)) : il disparaît dès l'état 11.
+//   11. le second segment de la courbe du premier contrat (creux → fin)
+//      apparaît, avec son montant final — le bracket du creux disparaît
+//      (voir état 10).
+//   12. le second segment de la courbe du second contrat apparaît, avec
+//      son montant final — la conclusion visuelle de la slide.
 //
 // Repères d'échelle (resilience__gridline) : quelques lignes
 // horizontales pointillées avec leur valeur à gauche, en place dès
 // l'état 1 (avec l'axe des abscisses) — pour situer les courbes sur un
 // fond qui porte une échelle plutôt que neutre, avant même qu'elles
 // n'apparaissent.
-export const STATE_COUNT = 6;
+export const STATE_COUNT = 12;
+
+// États (1-based) de chaque contrat, indexés par position dans
+// slide.contrats (toujours 2 : voir CLAUDE.md) : les deux noms d'abord,
+// puis les quatre pourcentages (phase 1 des deux contrats, puis phase 2
+// des deux contrats) — tableau complet avant toute courbe — puis les
+// courbes, un contrat après l'autre (jamais les deux au même état),
+// phase 1 des deux avant la phase 2 des deux (le bracket se glisse entre
+// les deux, voir le commentaire d'en-tête).
+const NAME_STATE = [2, 3];
+const PHASE1_NUM_STATE = [4, 5];
+const PHASE2_NUM_STATE = [6, 7];
+const CURVE1_STATE = [8, 9];
+const BRACKET_STATE = 10;
+const CURVE2_STATE = [11, 12];
 
 // Repères du graphique (viewBox normalisé en %, pas à l'échelle du
 // temps réel — seuls l'ordre et le sens des courbes comptent, pas la
@@ -72,12 +90,12 @@ const VB_H = 25;
 const Y_PAD = 3;
 const X = [12, 50, 88];
 
-// Les 3 valeurs d'une courbe (base 1 000 € au départ), dérivées des deux
-// pourcentages de phase — jamais une simulation financière (Règle 4,
-// CLAUDE.md) : simple composition arithmétique de deux pourcentages déjà
-// données, pas une projection de rendement.
-function pointsFor(contrat) {
-  const v0 = 1000;
+// Les 3 valeurs d'une courbe (base montantInitial €, slide.montantInitial,
+// 1000 par défaut), dérivées des deux pourcentages de phase — jamais une
+// simulation financière (Règle 4, CLAUDE.md) : simple composition
+// arithmétique de deux pourcentages déjà donnés sur une base fixe, pas
+// une projection de rendement.
+function pointsFor(contrat, v0) {
   const v1 = v0 * (1 + contrat.phase1 / 100);
   const v2 = v1 * (1 + contrat.phase2 / 100);
   return [v0, v1, v2];
@@ -86,8 +104,8 @@ function pointsFor(contrat) {
 // Échelle verticale commune aux deux courbes (même point de départ,
 // mêmes axes) — l'amplitude réelle dérivée des données, jamais codée en
 // dur, pour rester juste si les pourcentages changent un jour.
-function scaleY(contrats) {
-  const all = contrats.flatMap(pointsFor);
+function scaleY(contrats, v0) {
+  const all = contrats.flatMap((c) => pointsFor(c, v0));
   const min = Math.min(...all);
   const max = Math.max(...all);
   const span = max - min || 1;
@@ -121,8 +139,8 @@ function niceTicks(min, max, targetCount = 4) {
   return ticks;
 }
 
-function gridlinesHtml(contrats, toY) {
-  const all = contrats.flatMap(pointsFor);
+function gridlinesHtml(contrats, toY, v0) {
+  const all = contrats.flatMap((c) => pointsFor(c, v0));
   const ticks = niceTicks(Math.min(...all), Math.max(...all));
   return ticks
     .map((t) => {
@@ -138,8 +156,8 @@ function gridlinesHtml(contrats, toY) {
 // Bracket d'écart au creux (accolade verticale + chiffre) entre les deux
 // courbes, décalé à bx — en encre plutôt qu'or/bleu, comme les repères
 // d'échelle : l'écart n'appartient à aucun des deux contrats en particulier.
-function gapBracketHtml(contrats, toY, bx) {
-  const points = contrats.map(pointsFor);
+function gapBracketHtml(contrats, toY, bx, v0) {
+  const points = contrats.map((c) => pointsFor(c, v0));
   const v = points.map((p) => p[1]);
   const y = points.map((p) => toY(p[1]));
   const topY = Math.min(...y);
@@ -152,35 +170,50 @@ function gapBracketHtml(contrats, toY, bx) {
   `;
 }
 
-// Pourcentages du tableau : phase 1 à l'état 2, phase 2 à l'état 3 — le
-// tableau se lit entièrement avant que la première courbe ne se trace
-// (état 4, voir le commentaire d'en-tête). Le badge est TOUJOURS rendu,
-// même avant son état (texte réel, juste invisible via
-// resilience__badge--invisible) : sinon la cellule n'a pas de texte à
-// mesurer, sa ligne du tableau se cale sur la hauteur de la cellule
-// "nom" (plus petite, voir resilience__cell--nom) et grandit d'un coup
-// quand le badge apparaît — bug remonté, même principe que
-// resilience__caption--invisible plus bas.
+// Couleur portée par le contrat (contrat.couleur, "or" ou "bleu"), pas
+// par sa position dans le tableau — repli sur l'index pour les anciens
+// fichiers client qui n'ont pas encore ce champ.
+function couleurFor(contrat, i) {
+  return contrat.couleur || (i === 0 ? "or" : "bleu");
+}
+
+// Ligne du tableau : nom, puis les deux pourcentages — chaque élément
+// révélé à son propre état (NAME_STATE/PHASE1_NUM_STATE/PHASE2_NUM_STATE,
+// voir le commentaire d'en-tête), TOUJOURS rendu (texte réel, juste
+// invisible via les classes --invisible) : sinon la cellule n'a pas de
+// texte à mesurer, la ligne du tableau se cale sur une hauteur plus
+// petite et grandit d'un coup quand le contenu apparaît — bug remonté,
+// même principe que resilience__caption--invisible plus bas.
 //
 // Chaque badge est positionné en absolu à left:X[n]% (resilience__cell--
 // valeur, css/chapitre.css) — les mêmes abscisses que les points du
 // graphique (X[1] = creux, X[2] = fin) : -10 %/-40 % tombe exactement
 // à la verticale de 900 €/600 € (dipLabel), +40 %/+80 % à la verticale de
 // 1 260 €/1 080 € (finalLabel), demandé par Victor pour lire le tableau et
-// le graphique comme un seul mouvement de haut en bas.
+// le graphique comme un seul mouvement de haut en bas — même si la
+// courbe elle-même n'apparaît que plus tard (voir curveHtml).
 function rowHtml(contrat, i, s, entering) {
-  const couleur = i === 0 ? "or" : "bleu";
-  const phase1Visible = s(2);
-  const phase1Entering = entering(2);
-  const phase2Visible = s(3);
-  const phase2Entering = entering(3);
+  const couleur = couleurFor(contrat, i);
+  const nameState = NAME_STATE[i];
+  const phase1State = PHASE1_NUM_STATE[i];
+  const phase2State = PHASE2_NUM_STATE[i];
+
+  const nameVisible = s(nameState);
+  const nameEntering = entering(nameState);
+  const phase1Visible = s(phase1State);
+  const phase1Entering = entering(phase1State);
+  const phase2Visible = s(phase2State);
+  const phase2Entering = entering(phase2State);
+
+  const nameClass =
+    "resilience__cell--nom" + (nameVisible ? "" : " resilience__cell--nom-invisible") + (nameEntering ? " is-entering" : "");
   const phase1Class =
     "resilience__badge" + (phase1Visible ? "" : " resilience__badge--invisible") + (phase1Entering ? " is-entering" : "");
   const phase2Class =
     "resilience__badge" + (phase2Visible ? "" : " resilience__badge--invisible") + (phase2Entering ? " is-entering" : "");
   return `
     <div class="resilience__row resilience__row--${couleur}">
-      <span class="resilience__cell--nom">${escapeHtml(contrat.nom)}</span>
+      <span class="${nameClass}"${nameEntering ? " data-reveal" : ""}>${escapeHtml(contrat.nom)}</span>
       <span class="resilience__cell--valeur" style="left:${X[1]}%"><span class="${phase1Class}"${phase1Entering ? " data-reveal" : ""}>${formatPct(contrat.phase1)}</span></span>
       <span class="resilience__cell--valeur" style="left:${X[2]}%"><span class="${phase2Class}"${phase2Entering ? " data-reveal" : ""}>${formatPct(contrat.phase2)}</span></span>
     </div>
@@ -209,30 +242,37 @@ function drawnSegmentHtml(x1, y1, x2, y2, couleur, entering) {
   return `<path class="resilience__line" d="M ${x1} ${y1} L ${x2} ${y2}" stroke="${couleur}" stroke-dasharray="${len}"${revealAttrs}/>`;
 }
 
-function curveHtml(contrat, i, toY, s, entering) {
-  const couleur = i === 0 ? "var(--or)" : "var(--bleu)";
-  const [v0, v1, v2] = pointsFor(contrat);
+// Chaque contrat trace son propre segment à son propre état
+// (CURVE1_STATE/CURVE2_STATE, voir le commentaire d'en-tête) — toujours
+// après que son pourcentage est déjà affiché dans le tableau (table
+// complète avant toute courbe) ; un contrat après l'autre, jamais les
+// deux au même état.
+function curveHtml(contrat, i, toY, s, entering, v0) {
+  const couleur = couleurFor(contrat, i) === "bleu" ? "var(--bleu)" : "var(--or)";
+  const [, v1, v2] = pointsFor(contrat, v0);
   const y0 = toY(v0);
   const y1 = toY(v1);
   const y2 = toY(v2);
+  const curve1State = CURVE1_STATE[i];
+  const curve2State = CURVE2_STATE[i];
 
-  const seg1 = s(4) ? drawnSegmentHtml(X[0], y0, X[1], y1, couleur, entering(4)) : "";
-  const seg2 = s(6) ? drawnSegmentHtml(X[1], y1, X[2], y2, couleur, entering(6)) : "";
-  const dot0 = s(4) ? `<circle class="resilience__dot" cx="${X[0]}" cy="${y0}" r="0.7" fill="${couleur}"/>` : "";
-  const dot1 = s(4) ? `<circle class="resilience__dot" cx="${X[1]}" cy="${y1}" r="0.7" fill="${couleur}"/>` : "";
-  const dot2 = s(6) ? `<circle class="resilience__dot" cx="${X[2]}" cy="${y2}" r="0.7" fill="${couleur}"/>` : "";
-  // Montant au creux : affiché dès l'apparition de la courbe (état 4) —
-  // au-dessus du point, jamais sur la ligne.
-  const dipLabel = s(4)
-    ? `<text class="resilience__point-label${entering(4) ? " is-entering" : ""}"${entering(4) ? " data-reveal" : ""} x="${X[1]}" y="${y1 - 2}" fill="${couleur}">${eurLabel(v1)}</text>`
+  const seg1 = s(curve1State) ? drawnSegmentHtml(X[0], y0, X[1], y1, couleur, entering(curve1State)) : "";
+  const seg2 = s(curve2State) ? drawnSegmentHtml(X[1], y1, X[2], y2, couleur, entering(curve2State)) : "";
+  const dot0 = s(curve1State) ? `<circle class="resilience__dot" cx="${X[0]}" cy="${y0}" r="0.7" fill="${couleur}"/>` : "";
+  const dot1 = s(curve1State) ? `<circle class="resilience__dot" cx="${X[1]}" cy="${y1}" r="0.7" fill="${couleur}"/>` : "";
+  const dot2 = s(curve2State) ? `<circle class="resilience__dot" cx="${X[2]}" cy="${y2}" r="0.7" fill="${couleur}"/>` : "";
+  // Montant au creux : affiché dès l'apparition de la courbe (son
+  // curve1State) — au-dessus du point, jamais sur la ligne.
+  const dipLabel = s(curve1State)
+    ? `<text class="resilience__point-label${entering(curve1State) ? " is-entering" : ""}"${entering(curve1State) ? " data-reveal" : ""} x="${X[1]}" y="${y1 - 2}" fill="${couleur}">${eurLabel(v1)}</text>`
     : "";
   // Montant final : à côté du point (pas au-dessus, pour ne pas être
   // confondu avec dipLabel) — même taille de police que dipLabel
   // (resilience__point-label), seul le poids distingue le résultat final
   // (resilience__final-label n'est plus qu'un modificateur de graisse +
   // d'ancrage horizontal).
-  const finalLabel = s(6)
-    ? `<text class="resilience__point-label resilience__final-label${entering(6) ? " is-entering" : ""}"${entering(6) ? " data-reveal" : ""} x="${X[2] + 2.2}" y="${y2}" fill="${couleur}">${eurLabel(v2)}</text>`
+  const finalLabel = s(curve2State)
+    ? `<text class="resilience__point-label resilience__final-label${entering(curve2State) ? " is-entering" : ""}"${entering(curve2State) ? " data-reveal" : ""} x="${X[2] + 2.2}" y="${y2}" fill="${couleur}">${eurLabel(v2)}</text>`
     : "";
 
   return seg1 + dot0 + dot1 + seg2 + dot2 + dipLabel + finalLabel;
@@ -245,7 +285,8 @@ export function render(slide, opts = {}) {
   const entering = (n) => animate && stateIndex === n - 1;
 
   const contrats = slide.contrats || [];
-  const toY = scaleY(contrats);
+  const v0 = slide.montantInitial ?? 1000;
+  const toY = scaleY(contrats, v0);
 
   const rowsHtml = contrats.map((c, i) => rowHtml(c, i, s, entering)).join("");
 
@@ -259,16 +300,15 @@ export function render(slide, opts = {}) {
       <span class="resilience__axis-label" style="left:${X[2]}%">${escapeHtml(slide.periode2Fin)}</span>
     </div>
   `;
-  const gridlinesHtmlStr = gridlinesHtml(contrats, toY);
+  const gridlinesHtmlStr = gridlinesHtml(contrats, toY, v0);
 
-  // Bracket d'écart au creux (état 5 uniquement, pas s(5) : disparaît dès
-  // l'état 6, en même temps que tout le reste de la conclusion arrive —
-  // voir le commentaire d'en-tête) — décalé à droite du creux (rien
-  // d'autre n'y est encore tracé, la phase 2 ne se trace qu'à partir de
-  // l'état 6).
+  // Bracket d'écart au creux (BRACKET_STATE uniquement, pas s(...) :
+  // disparaît dès l'état suivant, en même temps que la conclusion de
+  // chaque contrat arrive — voir le commentaire d'en-tête) — décalé à
+  // droite du creux.
   const creuxBracketHtml =
-    stateIndex === 4
-      ? `<g class="resilience__bracket${entering(5) ? " is-entering" : ""}"${entering(5) ? " data-reveal" : ""}">${gapBracketHtml(contrats, toY, X[1] + 6)}</g>`
+    stateIndex === BRACKET_STATE - 1
+      ? `<g class="resilience__bracket${entering(BRACKET_STATE) ? " is-entering" : ""}"${entering(BRACKET_STATE) ? " data-reveal" : ""}">${gapBracketHtml(contrats, toY, X[1] + 6, v0)}</g>`
       : "";
 
   // Toujours rendu (dès l'état 1, le fond du graphique y est déjà) : pas
@@ -278,7 +318,7 @@ export function render(slide, opts = {}) {
     <div class="resilience__chart">
       <svg class="resilience__svg" viewBox="0 0 ${VB_W} ${VB_H}" preserveAspectRatio="none">
         ${gridlinesHtmlStr}
-        ${contrats.map((c, i) => curveHtml(c, i, toY, s, entering)).join("")}
+        ${contrats.map((c, i) => curveHtml(c, i, toY, s, entering, v0)).join("")}
         ${creuxBracketHtml}
       </svg>
       ${axisHtml}
