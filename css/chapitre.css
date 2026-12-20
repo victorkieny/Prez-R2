@@ -465,8 +465,8 @@
   display: block;
   margin-top: 0.3125cqw;
   font-weight: 500;
-  font-size: 1.015625cqw;
-  letter-spacing: 0.02em;
+  font-size: 0.8203125cqw; /* = .constat__kpi-label : même corps que la ligne en capitales */
+  letter-spacing: 0.06em;
   text-transform: none;
   line-height: 1.3;
 }
