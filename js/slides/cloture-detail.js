@@ -1,5 +1,5 @@
 import { escapeHtml } from "../editable.js";
-import { renderChapRail, renderATerme, isATermeList, isATermeLigne, renderStatut } from "./_chapitre.js";
+import { isClotureDense, renderChapRail, renderATerme, isATermeList, isATermeLigne, renderStatut } from "./_chapitre.js";
 
 // Gabarit "Clôture" : dernière slide du RDV, fond encre à la manière de
 // "Constat" (même rail, même bloc titre+filet or) — un bookend visuel du
@@ -158,7 +158,7 @@ export function render(slide, opts = {}) {
     .join("");
 
   return `
-    <div class="cloture cloture--detail">
+    <div class="cloture cloture--detail${isClotureDense(slide) ? " cloture--dense" : ""}">
       ${renderChapRail(slide)}
 
       <div class="cloture__intro">

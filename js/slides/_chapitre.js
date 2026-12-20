@@ -253,6 +253,15 @@ export function isATermeLigne(aTerme) {
   return !!(aTerme.ligne && aTerme.bullets && aTerme.bullets.length);
 }
 
+// Densité de la clôture : 4 préconisations ou plus, ou 10 puces et plus,
+// ne tiennent pas dans le cadre avec les espacements par défaut (voir
+// .cloture--dense dans css/chapitre.css). Seuls les espacements changent.
+export function isClotureDense(slide) {
+  const preco = slide.preconisations || [];
+  const puces = preco.reduce((n, p) => n + (p.bullets ? p.bullets.length : 0), 0);
+  return preco.length >= 4 || puces >= 10;
+}
+
 // Badge "déjà en place" pour une préconisation de cloture-reflexion/
 // cloture-detail (slide.preconisations[].statut = { label, detail }) —
 // affiché à la place du montant/question habituel, sur une seule ligne

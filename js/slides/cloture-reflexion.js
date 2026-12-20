@@ -1,5 +1,5 @@
 import { escapeHtml } from "../editable.js";
-import { renderChapRail, renderATerme, isATermeList, isATermeLigne, renderStatut } from "./_chapitre.js";
+import { isClotureDense, renderChapRail, renderATerme, isATermeList, isATermeLigne, renderStatut } from "./_chapitre.js";
 
 // Gabarit "Clôture — réflexion" : duplicata de "Clôture" (cloture-detail.js,
 // voir son en-tête) — même habillage, même registre empilé, mais
@@ -208,7 +208,7 @@ export function render(slide, opts = {}) {
     .join("");
 
   return `
-    <div class="cloture">
+    <div class="cloture${isClotureDense(slide) ? " cloture--dense" : ""}">
       ${renderChapRail(slide)}
 
       <div class="cloture__intro">

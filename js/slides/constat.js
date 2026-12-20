@@ -186,7 +186,7 @@ export function render(slide, opts = {}) {
         <span class="constat__rule"></span>
       </div>
 
-      <div class="constat__kpis${kpis.length !== 3 ? " constat__kpis--compact" : ""}">
+      <div class="constat__kpis${kpis.length === 4 ? " constat__kpis--quad" : kpis.length !== 3 ? " constat__kpis--compact" : ""}">
         ${kpis
           .map((kpi, i) => {
             const visible = visibleKpiCount > i;

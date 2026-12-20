@@ -386,6 +386,34 @@
   margin-top: auto;
 }
 
+/* Variante 4 KPI (kpis.length === 4, composition « disponible + mensuelle
+   + impôt + financement » de CLAUDE.md) : même grille subgrid que la
+   variante à 3 (montants alignés sur une même ligne), élargie à 4
+   colonnes. Les libellés longs (« Épargne disponible hors épargne de
+   précaution ») passent à la ligne (white-space:normal, 2 lignes au plus
+   à cette largeur) au lieu de déborder, et les montants sont réduits pour
+   que « 500 €/mois » tienne dans une colonne. minmax(0,1fr) : sans le 0,
+   le min-content nowrap d'un montant élargirait sa colonne au-delà de la
+   scène. La variante à 3 KPI n'est pas touchée. */
+.constat__kpis--quad {
+  grid-template-columns: repeat(3, minmax(0, 1fr) 1px) minmax(0, 1fr);
+  column-gap: 1.5625cqw;
+}
+
+.constat__kpis--quad > .constat__kpi {
+  min-width: 0;
+}
+
+.constat__kpis--quad > .constat__kpi > .constat__kpi-label {
+  white-space: normal;
+  text-wrap: balance;
+  max-width: 100%;
+}
+
+.constat__kpis--quad > .constat__kpi > .constat__kpi-value {
+  font-size: max(1.6rem, 3.90625cqw);
+}
+
 /* width explicite : dans la variante grille (.constat__kpis), la largeur
    de ce repère vient de la colonne 1px du grid-template-columns ; en flex
    (.constat__kpis--compact) rien ne la fixe sinon — un <span> vide fait
@@ -4606,6 +4634,58 @@
 
 .cloture--detail .cloture__aterme--ligne {
   padding-top: 1.1cqw;
+}
+
+/* Variante dense (4 préconisations ou plus, ou 10 puces et plus — voir
+   isDense() dans _chapitre.js) : sans elle, 4 blocs de 2-3 puces plus
+   « à terme » dépassent la hauteur du cadre (remonté sur un client à 4
+   préconisations). Seuls les espacements bougent (padding / gap /
+   marges), jamais la taille de police — même principe que
+   .cloture--detail ci-dessus. Placée APRÈS les règles de base et de
+   .cloture--detail pour les surcharger à spécificité égale ou
+   supérieure. */
+.cloture--dense {
+  padding-top: 1.875cqw;
+  padding-bottom: 2.65625cqw;
+}
+
+.cloture--dense .cloture__intro {
+  padding-top: 0.9375cqw;
+}
+
+.cloture--dense .cloture__rule {
+  margin-top: 0.625cqw;
+}
+
+.cloture--dense .cloture__budget {
+  margin-top: 0.78125cqw;
+}
+
+.cloture--dense .cloture-d__row,
+.cloture--dense.cloture--detail .cloture-d__row {
+  gap: 0.3125cqw;
+  padding: 0.625cqw 0;
+}
+
+.cloture--dense .cloture-d__row:first-child,
+.cloture--dense.cloture--detail .cloture-d__row:first-child {
+  padding-top: 0.46875cqw;
+}
+
+.cloture--dense .cloture-d__row--last,
+.cloture--dense .cloture-d__row--last-ligne {
+  padding-bottom: 0;
+}
+
+.cloture--dense .cloture-d__bullets,
+.cloture--dense.cloture--detail .cloture-d__bullets {
+  margin-top: 0.15625cqw;
+  gap: 0.15625cqw;
+}
+
+.cloture--dense .cloture__aterme,
+.cloture--dense.cloture--detail .cloture__aterme--ligne {
+  padding-top: 0.78125cqw;
 }
 
 .cloture-d__row--last {
