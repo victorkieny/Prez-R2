@@ -451,7 +451,7 @@
 
 .constat__kpi-label {
   font-weight: 700;
-  font-size: 1.4cqw; /* = .constat__objectif (décision du 20/12/2026) */
+  font-size: 1.2cqw; /* entre les anciens 0,82 et les objectifs (1,4) : 1,4 jugé trop gros le 20/12/2026 */
   line-height: 1.4; /* interligne d'un libellé sur 2 lignes */
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -466,7 +466,7 @@
   display: block;
   margin-top: 0.3125cqw;
   font-weight: 500;
-  font-size: 1.4cqw; /* = .constat__kpi-label : même corps que la ligne en capitales */
+  font-size: 1.2cqw; /* = .constat__kpi-label : même corps que la ligne en capitales */
   letter-spacing: 0.03em;
   text-transform: none;
   line-height: 1.3;
