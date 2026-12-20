@@ -10,6 +10,8 @@ Le contenu est séparé par client dans `data/clients/<nom>.json` — un fichier
 
 Au lancement, `"Template slides.command"` copie `data/clients/<nom>.json` → `data/deck.json` (jamais versionné). `js/deck.js` (`loadDeck()`) ne lit que `data/deck.json` ; si absent (site public), il retombe sur `data/clients/_demo.json`. `client`/`date`/`chapitres` sont définis une seule fois dans `deck.meta` et injectés sur chaque slide au chargement (sauf `cover`, qui ne les affiche pas — voir plus bas).
 
+**Slides retirées du gabarit (20/12/2026)** : `financement-fiscalite`, `financement-duree`, `financement-synthese`, `per-exemples-2026` et `per-exemples` ne figurent plus dans `_demo.json`, donc plus dans les nouveaux decks. Leurs modules de rendu (`js/slides/`) restent dans le moteur : les fichiers clients existants qui les contiennent continuent de s'afficher. `per-mecanisme-tmi45` est masquée par défaut (`masqueeParDefaut`, réaffichable en RDV avec « Masquer »).
+
 ## Workflow par client
 
 1. **Déposer les fichiers du support dans `data/entrees/`** (dossier ignoré par git, voir "Garde-fous de confidentialité") : le fichier compagnon `strategie-<nom-client>.txt` et, facultatif, le PDF `Strategie patrimoniale - <Nom complet> - <AAAA-MM-JJ>.pdf`, tous deux produits par le projet Claude « CGP - Supports stratégies clients » à chaque génération du support (brouillon comme final). `<nom-client>` est le slug du fichier compagnon (champ `CLIENT`, ex. `dupont-jean`). Le fichier compagnon est la source du contenu du diaporama : voir "Procédure de création depuis le fichier compagnon".
