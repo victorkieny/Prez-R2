@@ -44,12 +44,31 @@ function computeShares(supports) {
 // hauteur de la ligne (donc la position du bloc, centré via margin-top:
 // auto) à chaque KPI révélé. Même contenu du premier au dernier état,
 // seule l'opacité change — même principe que .cloture-d__row--invisible.
+// Libellé d'un KPI : la 1re ligne reste en capitales (style de
+// .constat__kpi-label) ; une ligne suivante qui commence par « ( » est un
+// complément (ex. « (hors épargne de précaution) »), rendu dessous en
+// minuscules (.constat__kpi-label-sub). Toute autre ligne suivante garde
+// l'ancien comportement : un « \n » force le retour à la ligne, en capitales.
+function kpiLabelHtml(label) {
+  const [first, ...rest] = String(label).split("\n");
+  return (
+    escapeHtml(first) +
+    rest
+      .map((l) =>
+        l.trim().startsWith("(")
+          ? `<span class="constat__kpi-label-sub">${escapeHtml(l.trim())}</span>`
+          : "\n" + escapeHtml(l)
+      )
+      .join("")
+  );
+}
+
 function kpiHtml(kpi, { visible, entering, diff }) {
   const color = KPI_ACCENT[kpi.accent] || KPI_ACCENT.or;
   const cls = "constat__kpi" + (!visible ? " constat__kpi--invisible" : "") + (entering ? " is-entering" : "");
   return `
     <div class="${cls}"${entering ? " data-reveal" : ""}>
-      <span class="constat__kpi-label" style="color:${color}">${escapeHtml(kpi.label)}</span>
+      <span class="constat__kpi-label" style="color:${color}">${kpiLabelHtml(kpi.label)}</span>
       <span class="constat__kpi-value">${escapeHtml(kpi.valeur)}</span>
       ${diff ? `<span class="constat__kpi-diff">${escapeHtml(diff)}</span>` : ""}
     </div>

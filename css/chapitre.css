@@ -405,7 +405,7 @@
 }
 
 .constat__kpis--quad > .constat__kpi > .constat__kpi-label {
-  white-space: normal;
+  white-space: pre-line;
   text-wrap: balance;
   max-width: 100%;
 }
@@ -456,6 +456,19 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   white-space: pre; /* nowrap, mais un "\n" dans le label force le retour à la ligne */
+}
+
+/* Complément de libellé sur sa propre ligne, en minuscules et entre
+   parenthèses (voir kpiLabelHtml dans constat.js) : « ÉPARGNE DISPONIBLE »
+   puis « (hors épargne de précaution) » dessous. */
+.constat__kpi-label-sub {
+  display: block;
+  margin-top: 0.3125cqw;
+  font-weight: 500;
+  font-size: 1.015625cqw;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  line-height: 1.3;
 }
 
 .constat__kpi-value {
@@ -586,7 +599,7 @@
 
 .constat__objectifs-label {
   font-weight: 700;
-  font-size: 0.859375cqw;
+  font-size: 1.1cqw;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgba(var(--chap-ink-rgb), 0.5);
@@ -607,10 +620,10 @@
    coloré comme le texte qu'il introduit. */
 .constat__objectif {
   margin: 0;
-  padding-left: 1.09375cqw;
+  padding-left: 1.40625cqw;
   position: relative;
   font-weight: 450;
-  font-size: 1.25cqw;
+  font-size: 1.6cqw;
   line-height: 1.4;
   color: rgba(var(--chap-ink-rgb), 0.8);
 }
@@ -620,8 +633,8 @@
   position: absolute;
   left: 0;
   top: 0.5em;
-  width: 0.3125cqw;
-  height: 0.3125cqw;
+  width: 0.390625cqw;
+  height: 0.390625cqw;
   border-radius: 50%;
   background: currentColor;
   opacity: 0.6;
@@ -4637,39 +4650,38 @@
 }
 
 /* Variante dense (4 préconisations ou plus, ou 10 puces et plus — voir
-   isDense() dans _chapitre.js) : sans elle, 4 blocs de 2-3 puces plus
-   « à terme » dépassent la hauteur du cadre (remonté sur un client à 4
-   préconisations). Seuls les espacements bougent (padding / gap /
-   marges), jamais la taille de police — même principe que
-   .cloture--detail ci-dessus. Placée APRÈS les règles de base et de
-   .cloture--detail pour les surcharger à spécificité égale ou
-   supérieure. */
+   isClotureDense() dans _chapitre.js) : 4 blocs de 2-3 puces dépassent la
+   hauteur du cadre avec les espacements par défaut (environ 43 px de trop
+   sans « à terme », mesuré le 20/12/2026). On ne resserre que ce qu'il
+   faut (≈ 60 px gagnés, marge comprise) : seuls les espacements bougent
+   (padding / gap / marges), jamais la taille de police. Valeurs de base
+   de .cloture--detail plus bas que celles de réflexion, d'où deux jeux.
+   Placée APRÈS les règles de base et de .cloture--detail pour les
+   surcharger. */
 .cloture--dense {
-  padding-top: 1.875cqw;
-  padding-bottom: 2.65625cqw;
+  padding-top: 2.34375cqw;
+  padding-bottom: 3.4375cqw;
 }
 
 .cloture--dense .cloture__intro {
-  padding-top: 0.9375cqw;
+  padding-top: 1.5cqw;
 }
 
 .cloture--dense .cloture__rule {
-  margin-top: 0.625cqw;
-}
-
-.cloture--dense .cloture__budget {
   margin-top: 0.78125cqw;
 }
 
-.cloture--dense .cloture-d__row,
-.cloture--dense.cloture--detail .cloture-d__row {
-  gap: 0.3125cqw;
-  padding: 0.625cqw 0;
+.cloture--dense .cloture__budget {
+  margin-top: 0.9375cqw;
 }
 
-.cloture--dense .cloture-d__row:first-child,
-.cloture--dense.cloture--detail .cloture-d__row:first-child {
-  padding-top: 0.46875cqw;
+.cloture--dense .cloture-d__row {
+  gap: 0.46875cqw;
+  padding: 0.859375cqw 0;
+}
+
+.cloture--dense .cloture-d__row:first-child {
+  padding-top: 0.703125cqw;
 }
 
 .cloture--dense .cloture-d__row--last,
@@ -4677,10 +4689,38 @@
   padding-bottom: 0;
 }
 
-.cloture--dense .cloture-d__bullets,
+.cloture--dense .cloture-d__bullets {
+  margin-top: 0.3125cqw;
+  gap: 0.265625cqw;
+}
+
+.cloture--dense.cloture--detail .cloture-d__row {
+  gap: 0.3125cqw;
+  padding: 0.625cqw 0;
+}
+
+.cloture--dense.cloture--detail .cloture-d__row:first-child {
+  padding-top: 0.5cqw;
+}
+
 .cloture--dense.cloture--detail .cloture-d__bullets {
   margin-top: 0.15625cqw;
-  gap: 0.15625cqw;
+  gap: 0.203125cqw;
+}
+
+/* Les deux lignes de questions / de montants (versement initial puis
+   programmé) gardent l'espacement du registre normal : la 2e ligne est
+   posée sur la 1ère puce et remontée de translateY, donc le resserrement
+   de gap/margin ci-dessus la rapprochait de la 1ère (trop serré, retour
+   de Victor du 20/12/2026). On annule exactement ce resserrement :
+   0,3125cqw sur réflexion (-0,9 -> -0,5875) comme sur détail
+   (-0,6 -> -0,2875). */
+.cloture--dense .cloture-d__bullet--with-question .cloture-d__row-questions {
+  transform: translateY(-0.5875cqw);
+}
+
+.cloture--dense.cloture--detail .cloture-d__bullet--with-question .cloture-d__row-questions {
+  transform: translateY(-0.2875cqw);
 }
 
 .cloture--dense .cloture__aterme,

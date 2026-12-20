@@ -118,9 +118,14 @@ export function render(slide, opts = {}) {
   });
   const aTermeState = cursor;
 
-  const stateIndex = Math.min(Math.max(opts.stateIndex ?? 0, 0), aTermeState);
-  const showATerme = stateIndex >= aTermeState;
-  const aTermeEntering = animate && stateIndex === aTermeState;
+  // « À terme » est optionnel (décision du 20/12/2026 : plus présenté par
+  // défaut, réservé à quelques clients ponctuels) : sans slide.aTerme, le
+  // dernier état est celui de la dernière puce et aucun bloc n'est rendu.
+  const hasATerme = !!(slide.aTerme && (slide.aTerme.texte || (slide.aTerme.bullets && slide.aTerme.bullets.length) || (slide.aTerme.colonnes && slide.aTerme.colonnes.length)));
+  const lastState = hasATerme ? aTermeState : aTermeState - 1;
+  const stateIndex = Math.min(Math.max(opts.stateIndex ?? 0, 0), lastState);
+  const showATerme = hasATerme && stateIndex >= aTermeState;
+  const aTermeEntering = hasATerme && animate && stateIndex === aTermeState;
 
   // Une ligne de budget (slide.budget[]) est en général une simple
   // chaîne, affichée telle quelle dès l'état 0 (comportement inchangé
@@ -168,7 +173,7 @@ export function render(slide, opts = {}) {
       // garde alors le même espacement que les autres (pas de
       // .cloture-d__row--last, qui aplatirait ce padding), sans dupliquer
       // le trait (--last-ligne coupe juste son propre border-bottom).
-      const lastLigne = last && isATermeLigne(slide.aTerme);
+      const lastLigne = last && hasATerme && isATermeLigne(slide.aTerme);
 
       const headQHtml = p.statut
         ? renderStatut(p.statut)
@@ -221,10 +226,11 @@ export function render(slide, opts = {}) {
         ${rows}
       </div>
 
-      <div class="cloture__aterme${isATermeList(slide.aTerme) ? " cloture__aterme--list" : ""}${isATermeLigne(slide.aTerme) ? " cloture__aterme--ligne" : ""}${!showATerme ? " cloture__aterme--invisible" : ""}${aTermeEntering ? " is-entering" : ""}"${aTermeEntering ? " data-reveal" : ""}>
+      ${hasATerme ? `<div class="cloture__aterme${isATermeList(slide.aTerme) ? " cloture__aterme--list" : ""}${isATermeLigne(slide.aTerme) ? " cloture__aterme--ligne" : ""}${!showATerme ? " cloture__aterme--invisible" : ""}${aTermeEntering ? " is-entering" : ""}"${aTermeEntering ? " data-reveal" : ""}>
         <span class="cloture__aterme-label">${escapeHtml(slide.aTerme.label)}</span>
         ${renderATerme(slide.aTerme)}
       </div>
+` : ""}
     </div>
   `;
 }

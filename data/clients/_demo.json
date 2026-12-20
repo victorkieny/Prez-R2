@@ -1458,20 +1458,7 @@
           ]
         }
       ],
-      "aTerme": {
-        "label": "À terme",
-        "ligne": true,
-        "bullets": [
-          {
-            "texte": "Optimisation de votre fiscalité"
-          },
-          {
-            "texte": "Épargne de précaution préservée"
-          }
-        ]
-      },
       "states": [
-        {},
         {},
         {},
         {},
@@ -1524,20 +1511,7 @@
           ]
         }
       ],
-      "aTerme": {
-        "label": "À terme",
-        "ligne": true,
-        "bullets": [
-          {
-            "texte": "Optimisation de votre fiscalité"
-          },
-          {
-            "texte": "Épargne de précaution préservée"
-          }
-        ]
-      },
       "states": [
-        {},
         {},
         {},
         {},
